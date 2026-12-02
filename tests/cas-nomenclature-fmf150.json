@@ -1,0 +1,318 @@
+{
+ "source": "Forster « Le repliable » (forster unico), Nomenclature quincaillerie FMF150 p. 14 (extérieur) et p. 16 (intérieur), fourni le 02/12/2026",
+ "remarque": "Dans le tableau intérieur, les colonnes 07 / 08 sont EHR / EHL (inversées par rapport à l'extérieur) ; converties ici.",
+ "cas": [
+  {
+   "sens": "ext",
+   "configuration": "2+0",
+   "gauche": 2,
+   "droite": 0,
+   "attendu": {
+    "GJ10530IH": 0,
+    "GJ10530EHL": 0,
+    "GJ10530EHR": 1,
+    "GJ10530HOR": 1,
+    "GJ10530HOL": 1
+   }
+  },
+  {
+   "sens": "ext",
+   "configuration": "3+0",
+   "gauche": 3,
+   "droite": 0,
+   "attendu": {
+    "GJ10530IH": 1,
+    "GJ10530EHL": 0,
+    "GJ10530EHR": 0,
+    "GJ10530HOR": 1,
+    "GJ10530HOL": 1
+   }
+  },
+  {
+   "sens": "ext",
+   "configuration": "2+1",
+   "gauche": 2,
+   "droite": 1,
+   "attendu": {
+    "GJ10530IH": 0,
+    "GJ10530EHL": 0,
+    "GJ10530EHR": 1,
+    "GJ10530HOR": 1,
+    "GJ10530HOL": 2
+   }
+  },
+  {
+   "sens": "ext",
+   "configuration": "3+1",
+   "gauche": 3,
+   "droite": 1,
+   "attendu": {
+    "GJ10530IH": 1,
+    "GJ10530EHL": 0,
+    "GJ10530EHR": 0,
+    "GJ10530HOR": 1,
+    "GJ10530HOL": 2
+   }
+  },
+  {
+   "sens": "ext",
+   "configuration": "2+2",
+   "gauche": 2,
+   "droite": 2,
+   "attendu": {
+    "GJ10530IH": 0,
+    "GJ10530EHL": 1,
+    "GJ10530EHR": 1,
+    "GJ10530HOR": 2,
+    "GJ10530HOL": 2
+   }
+  },
+  {
+   "sens": "ext",
+   "configuration": "4+0",
+   "gauche": 4,
+   "droite": 0,
+   "attendu": {
+    "GJ10530IH": 1,
+    "GJ10530EHL": 0,
+    "GJ10530EHR": 1,
+    "GJ10530HOR": 1,
+    "GJ10530HOL": 2
+   }
+  },
+  {
+   "sens": "ext",
+   "configuration": "5+0",
+   "gauche": 5,
+   "droite": 0,
+   "attendu": {
+    "GJ10530IH": 2,
+    "GJ10530EHL": 0,
+    "GJ10530EHR": 0,
+    "GJ10530HOR": 1,
+    "GJ10530HOL": 2
+   }
+  },
+  {
+   "sens": "ext",
+   "configuration": "4+1",
+   "gauche": 4,
+   "droite": 1,
+   "attendu": {
+    "GJ10530IH": 1,
+    "GJ10530EHL": 0,
+    "GJ10530EHR": 1,
+    "GJ10530HOR": 1,
+    "GJ10530HOL": 3
+   }
+  },
+  {
+   "sens": "ext",
+   "configuration": "3+2",
+   "gauche": 3,
+   "droite": 2,
+   "attendu": {
+    "GJ10530IH": 1,
+    "GJ10530EHL": 1,
+    "GJ10530EHR": 0,
+    "GJ10530HOR": 2,
+    "GJ10530HOL": 2
+   }
+  },
+  {
+   "sens": "ext",
+   "configuration": "5+1",
+   "gauche": 5,
+   "droite": 1,
+   "attendu": {
+    "GJ10530IH": 2,
+    "GJ10530EHL": 0,
+    "GJ10530EHR": 0,
+    "GJ10530HOR": 1,
+    "GJ10530HOL": 3
+   }
+  },
+  {
+   "sens": "ext",
+   "configuration": "3+3",
+   "gauche": 3,
+   "droite": 3,
+   "attendu": {
+    "GJ10530IH": 2,
+    "GJ10530EHL": 0,
+    "GJ10530EHR": 0,
+    "GJ10530HOR": 2,
+    "GJ10530HOL": 2
+   }
+  },
+  {
+   "sens": "ext",
+   "configuration": "6+0",
+   "gauche": 6,
+   "droite": 0,
+   "attendu": {
+    "GJ10530IH": 2,
+    "GJ10530EHL": 0,
+    "GJ10530EHR": 1,
+    "GJ10530HOR": 1,
+    "GJ10530HOL": 3
+   }
+  },
+  {
+   "sens": "int",
+   "configuration": "2+0",
+   "gauche": 2,
+   "droite": 0,
+   "attendu": {
+    "GJ10530IH": 0,
+    "GJ10530EHL": 1,
+    "GJ10530EHR": 0,
+    "GJ10530HOR": 1,
+    "GJ10530HOL": 1
+   }
+  },
+  {
+   "sens": "int",
+   "configuration": "3+0",
+   "gauche": 3,
+   "droite": 0,
+   "attendu": {
+    "GJ10530IH": 1,
+    "GJ10530EHL": 0,
+    "GJ10530EHR": 0,
+    "GJ10530HOR": 1,
+    "GJ10530HOL": 1
+   }
+  },
+  {
+   "sens": "int",
+   "configuration": "2+1",
+   "gauche": 2,
+   "droite": 1,
+   "attendu": {
+    "GJ10530IH": 0,
+    "GJ10530EHL": 1,
+    "GJ10530EHR": 0,
+    "GJ10530HOR": 2,
+    "GJ10530HOL": 1
+   }
+  },
+  {
+   "sens": "int",
+   "configuration": "3+1",
+   "gauche": 3,
+   "droite": 1,
+   "attendu": {
+    "GJ10530IH": 1,
+    "GJ10530EHL": 0,
+    "GJ10530EHR": 0,
+    "GJ10530HOR": 2,
+    "GJ10530HOL": 1
+   }
+  },
+  {
+   "sens": "int",
+   "configuration": "2+2",
+   "gauche": 2,
+   "droite": 2,
+   "attendu": {
+    "GJ10530IH": 0,
+    "GJ10530EHL": 1,
+    "GJ10530EHR": 1,
+    "GJ10530HOR": 2,
+    "GJ10530HOL": 2
+   }
+  },
+  {
+   "sens": "int",
+   "configuration": "4+0",
+   "gauche": 4,
+   "droite": 0,
+   "attendu": {
+    "GJ10530IH": 1,
+    "GJ10530EHL": 1,
+    "GJ10530EHR": 0,
+    "GJ10530HOR": 2,
+    "GJ10530HOL": 1
+   }
+  },
+  {
+   "sens": "int",
+   "configuration": "5+0",
+   "gauche": 5,
+   "droite": 0,
+   "attendu": {
+    "GJ10530IH": 2,
+    "GJ10530EHL": 0,
+    "GJ10530EHR": 0,
+    "GJ10530HOR": 2,
+    "GJ10530HOL": 1
+   }
+  },
+  {
+   "sens": "int",
+   "configuration": "4+1",
+   "gauche": 4,
+   "droite": 1,
+   "attendu": {
+    "GJ10530IH": 1,
+    "GJ10530EHL": 1,
+    "GJ10530EHR": 0,
+    "GJ10530HOR": 3,
+    "GJ10530HOL": 1
+   }
+  },
+  {
+   "sens": "int",
+   "configuration": "3+2",
+   "gauche": 3,
+   "droite": 2,
+   "attendu": {
+    "GJ10530IH": 1,
+    "GJ10530EHL": 0,
+    "GJ10530EHR": 1,
+    "GJ10530HOR": 2,
+    "GJ10530HOL": 2
+   }
+  },
+  {
+   "sens": "int",
+   "configuration": "5+1",
+   "gauche": 5,
+   "droite": 1,
+   "attendu": {
+    "GJ10530IH": 2,
+    "GJ10530EHL": 0,
+    "GJ10530EHR": 0,
+    "GJ10530HOR": 3,
+    "GJ10530HOL": 1
+   }
+  },
+  {
+   "sens": "int",
+   "configuration": "3+3",
+   "gauche": 3,
+   "droite": 3,
+   "attendu": {
+    "GJ10530IH": 2,
+    "GJ10530EHL": 0,
+    "GJ10530EHR": 0,
+    "GJ10530HOR": 2,
+    "GJ10530HOL": 2
+   }
+  },
+  {
+   "sens": "int",
+   "configuration": "6+0",
+   "gauche": 6,
+   "droite": 0,
+   "attendu": {
+    "GJ10530IH": 2,
+    "GJ10530EHL": 1,
+    "GJ10530EHR": 0,
+    "GJ10530HOR": 3,
+    "GJ10530HOL": 1
+   }
+  }
+ ]
+}

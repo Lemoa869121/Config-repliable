@@ -94,6 +94,12 @@
     var ep = 1.2 * u;
     s.push('<rect x="' + marge + '" y="' + oy + '" width="' + L + '" height="' + H + '" fill="#fff" stroke="' + bleu + '" stroke-width="' + 0.3 * u + '"/>');
     s.push('<rect x="' + (marge + ep) + '" y="' + (oy + ep) + '" width="' + (L - 2 * ep) + '" height="' + (H - ep) + '" fill="none" stroke="' + bleu + '" stroke-width="' + 0.1 * u + '"/>');
+    if (r.jambage) {
+      // Presto n + 0 pair : tube de 50 mm à la place du montant de dormant
+      var tx = r.jambage.cote === 'd' ? marge + L - 50 : marge;
+      s.push('<rect x="' + tx + '" y="' + oy + '" width="50" height="' + H + '" fill="#DDE2E9" stroke="' + bleu + '" stroke-width="' + 0.15 * u + '"/>');
+      s.push('<text x="' + (tx + 25) + '" y="' + (oy + H / 2) + '" font-size="' + fs * 0.7 + '" fill="' + encre + '" text-anchor="middle" transform="rotate(-90 ' + (tx + 25) + ' ' + (oy + H / 2) + ')" dy="' + fs * 0.25 + '">tube</text>');
+    }
     // Vantaux
     var x = marge, n = r.vantaux.length;
     r.vantaux.forEach(function (v, i) {
@@ -126,8 +132,9 @@
       }
       // T / Z : profil des montants (⁵⁰ : profil serrure en 50)
       var ty = vy + 1.6 * u, tf = fs * 0.7;
-      s.push('<text x="' + (vx + 0.5 * u) + '" y="' + ty + '" font-size="' + tf + '" fill="' + bleu2 + '" dominant-baseline="central">' + v.montantGauche + (v.profilSerrure === 'g' ? '⁵⁰' : '') + '</text>');
-      s.push('<text x="' + (vx + vw - 0.5 * u) + '" y="' + ty + '" font-size="' + tf + '" fill="' + bleu2 + '" text-anchor="end" dominant-baseline="central">' + v.montantDroit + (v.profilSerrure === 'd' ? '⁵⁰' : '') + '</text>');
+      var jbG = r.jambage && r.jambage.vantail === v.numero && r.jambage.cote === 'g', jbD = r.jambage && r.jambage.vantail === v.numero && r.jambage.cote === 'd';
+      s.push('<text x="' + (vx + 0.5 * u) + '" y="' + ty + '" font-size="' + tf + '" fill="' + bleu2 + '" dominant-baseline="central">' + (jbG ? 'J' : v.montantGauche + (v.profilSerrure === 'g' ? '⁵⁰' : '')) + '</text>');
+      s.push('<text x="' + (vx + vw - 0.5 * u) + '" y="' + ty + '" font-size="' + tf + '" fill="' + bleu2 + '" text-anchor="end" dominant-baseline="central">' + (jbD ? 'J' : v.montantDroit + (v.profilSerrure === 'd' ? '⁵⁰' : '')) + '</text>');
       s.push('<text x="' + (vx + vw / 2) + '" y="' + ty + '" font-size="' + tf + '" fill="' + bleu2 + '" text-anchor="middle" dominant-baseline="central">' + v.traverseHaute + '</text>');
       // Cote d'axe
       s.push(ligneCote(x, oy + H + 4 * u, x + la, oy + H + 4 * u, nf(la, 1), fs * 0.85, u));
@@ -177,11 +184,11 @@
       tuile('Parclose', r.parclosage.choix.parclose + ' · ' + r.parclosage.choix.jointExterieur + ' / ' + r.parclosage.choix.jointInterieur) +
       '</div>');
 
-    html.push('<section class="section"><div class="bandeau">Schéma <span class="note">vue de l\'extérieur – vantaux 1.1, 1.2… de gauche à droite ; S : vantail semi-fixe ; ▮ : poignée (vantail principal) ; T / Z : profil des montants et de la traverse haute ; ⁵⁰ : profil serrure en 50</span></div><div class="schema">' + schema(r) + '</div></section>');
+    html.push('<section class="section"><div class="bandeau">Schéma <span class="note">vue de l\'extérieur – vantaux 1.1, 1.2… de gauche à droite ; S : vantail semi-fixe ; ▮ : poignée (vantail principal) ; T / Z : profil des montants et de la traverse haute ; J : montant de jambage 32851 ; ⁵⁰ : profil serrure en 50</span></div><div class="schema">' + schema(r) + '</div></section>');
 
     // Débit
     var lignes = '';
-    [['profil', 'Profilés'], ['parclose', 'Parcloses'], ['fmf', 'Profilés de quincaillerie (Mantion, longueur réelle)']].forEach(function (fam) {
+    [['profil', 'Profilés'], ['parclose', 'Parcloses'], ['tube', 'Tube (non Forster, à la place du dormant)'], ['fmf', 'Profilés de quincaillerie (Mantion, longueur réelle)']].forEach(function (fam) {
       var rows = r.debit.filter(function (d) { return d.famille === fam[0]; });
       if (!rows.length) return;
       lignes += '<tr class="sous-titre"><td colspan="7">' + fam[1] + '</td></tr>';

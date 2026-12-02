@@ -32,13 +32,15 @@
     if (element.indexOf('Dormant haut') === 0) return 'Top';
     if (element === 'Dormant gauche') return 'Left';
     if (element === 'Dormant droit') return 'Right';
+    if (element.indexOf('Tube côté droit') === 0) return 'Right';
+    if (element.indexOf('Tube côté gauche') === 0) return 'Left';
     return 'Free';
   }
 
   /* Lignes d'import à partir du résultat de Calcul.calculer */
   function lignesImport(r) {
     var lignes = [], index = {};
-    var ordre = { profil: 0, parclose: 1, fmf: 2 };
+    var ordre = { profil: 0, parclose: 1, tube: 2, fmf: 3 };
     r.debit.slice().sort(function (x, y) { return ordre[x.famille] - ordre[y.famille]; }).forEach(function (d) {
       var a = angles(d.coupe), lieu = emplacement(d.element);
       // Regroupe les pièces identiques (même article, longueur, coupes et emplacement)

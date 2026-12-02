@@ -185,12 +185,14 @@
     var hol = (k > 0 ? 1 : 0) + (m > 0 ? sets(m) - 1 : 0);
     var hor = (k > 0 ? sets(k) - 1 : 0) + (m > 0 ? 1 : 0);
     if (sens === 'ext') { var t = hol; hol = hor; hor = t; }
-    var montures = Math.floor((n - 1) / 2);
-    var ehl = 0, ehr = 0;
-    if (k > 0 && m > 0 && (k % 2) !== (m % 2) && montures > 0) {
-      var pairAGauche = k % 2 === 0;
-      if ((sens === 'int') === pairAGauche) ehl = 1; else ehr = 1;
-    }
+    // Montures (nomenclature Forster « Le repliable » p. 14-17, 02/12/2026) : par groupe de g vantaux,
+    // floor((g − 1) / 2) montures intermédiaires + 1 monture d'extrémité si g est pair.
+    // Intérieur : groupe gauche pair → EHL, groupe droit pair → EHR ; extérieur : inversé.
+    // (Avant le 02/12/2026 : une seule EH quand les deux côtés avaient des parités différentes ;
+    // identique sauf quand les deux côtés sont pairs ou pour n + 0 pair.)
+    var montures = Math.floor(k / 2) + Math.floor(m / 2);
+    var ehGauche = k > 0 && k % 2 === 0 ? 1 : 0, ehDroite = m > 0 && m % 2 === 0 ? 1 : 0;
+    var ehl = sens === 'int' ? ehGauche : ehDroite, ehr = sens === 'int' ? ehDroite : ehGauche;
     return { hol: hol, hor: hor, montures: montures, ehl: ehl, ehr: ehr };
   }
 
@@ -417,6 +419,17 @@
     return { erreurs: erreurs, alertes: alertes };
   }
 
+  /* ---------- Jambage sans dormant (Presto n + 0 pair) ----------
+   * Tous les vantaux d'un côté et en nombre pair : le côté opposé n'a pas de montant de dormant.
+   * Le dernier vantail reçoit un montant 32851 (H − 70) et un tube RR50502 (H) remplace le dormant.
+   * Lv = (L − 120) / n + 30 ; cote d'axe côté jambage Lv + 35. Relevé sur l'objet XG61202A (4+0). */
+  function jambage(cfg, corps) {
+    var j = corps.jambage, k = cfg.gauche, m = cfg.droite, n = k + m;
+    if (!j || n < 2 || n % 2 !== 0 || (k !== 0 && m !== 0)) return null;
+    return { cote: m === 0 ? 'd' : 'g', vantail: m === 0 ? n : 1, profil: j.profil, tube: j.tube,
+      deductionHauteur: j.deductionHauteur, dormantLargeur: j.dormantLargeur, axeExtreme: j.axeExtreme };
+  }
+
   /* ---------- Calcul complet ---------- */
   function calculer(cfg, data) {
     var ctl = controler(cfg, data);
@@ -438,12 +451,20 @@
     var k = cfg.gauche, m = cfg.droite, n = k + m;
     var L = cfg.largeur, H = cfg.hauteur;
 
-    var LvBrut = (L - c.dormantLargeur) / n + c.recouvrementOuvrant;
+    // Presto n + 0 pair (4+0, 6+0… et 0+4…) : pas de dormant côté fermeture, jambage 32851 sur le dernier vantail
+    // et tube RR50502 (objet XG61202A, Forster le 02/12/2026 : « cas standard de vantaux égaux »).
+    var jb = jambage(cfg, corps);
+    var LvBrut = (L - (jb ? jb.dormantLargeur : c.dormantLargeur)) / n + c.recouvrementOuvrant;
     var Lv = arrondi(LvBrut, 1);
+    var LvNominal = arrondi((L - c.dormantLargeur) / n + c.recouvrementOuvrant, 1); // joint de battue
     var Hv = arrondi(H - c.dormantHauteur, 1);
     // Largeurs d'axe (cotes du schéma) : valeurs exactes pour les calculs, arrondies pour l'affichage
     var axesBruts = [];
-    for (var i = 0; i < n; i++) axesBruts.push(LvBrut + (i === 0 || i === n - 1 ? c.axeExtreme : c.axeCourant));
+    for (var i = 0; i < n; i++) {
+      var ext = i === 0 || i === n - 1;
+      var coteJambage = jb && ((jb.cote === 'd' && i === n - 1) || (jb.cote === 'g' && i === 0));
+      axesBruts.push(LvBrut + (coteJambage ? jb.axeExtreme : ext ? c.axeExtreme : c.axeCourant));
+    }
     var axes = axesBruts.map(function (x) { return arrondi(x, 1); });
 
     var din = dinVantaux(k, m, cfg.sens);
@@ -465,12 +486,14 @@
         barresCfg.longueurUtile + ' mm maximum.');
     }
     morceauxHaut.forEach(function (lg, idx) {
-      var gauche = idx === 0 ? cp.angle + '°' : '90°', droite = idx === morceauxHaut.length - 1 ? cp.angle + '°' : '90°';
+      var gauche = idx === 0 && !(jb && jb.cote === 'g') ? cp.angle + '°' : '90°';
+      var droite = idx === morceauxHaut.length - 1 && !(jb && jb.cote === 'd') ? cp.angle + '°' : '90°';
       ajouter('profil', art.dormant, lg, gauche + ' / ' + droite,
         morceauxHaut.length > 1 ? 'Dormant haut (morceau ' + (idx + 1) + '/' + morceauxHaut.length + ')' : 'Dormant haut');
     });
-    ajouter('profil', art.dormant, H, cp.dormantMontant, 'Dormant gauche');
-    ajouter('profil', art.dormant, H, cp.dormantMontant, 'Dormant droit');
+    if (!(jb && jb.cote === 'g')) ajouter('profil', art.dormant, H, cp.dormantMontant, 'Dormant gauche');
+    if (!(jb && jb.cote === 'd')) ajouter('profil', art.dormant, H, cp.dormantMontant, 'Dormant droit');
+    if (jb) ajouter('tube', jb.tube, H, '90° / 90°', jb.cote === 'd' ? 'Tube côté droit (à la place du dormant)' : 'Tube côté gauche (à la place du dormant)');
     if (H > barresCfg.longueurUtile) {
       alertes.push('Les montants de dormant dépassent ' + barresCfg.longueurUtile + ' mm : cas non prévu.');
     }
@@ -492,7 +515,9 @@
       }
       ['g', 'd'].forEach(function (cote) {
         var nom = cote === 'g' ? 'Montant gauche' : 'Montant droit';
-        if (serrureIci && ps.cote === cote) {
+        if (jb && jb.vantail === v && jb.cote === cote) {
+          ajouter('profil', jb.profil, H - jb.deductionHauteur, '90° / 90°', nom + ' (jambage)', v);
+        } else if (serrureIci && ps.cote === cote) {
           var pS = corps.profilSerrure;
           // Presto 20-50 : montant serrure à la hauteur H ; Unico 50+30 : Hv − 6, coupe 121°
           var lgS = pS.reductionMontant != null ? Hv - pS.reductionMontant : H;
@@ -590,7 +615,8 @@
       var mlJointVitrage = arrondi(largeursVantaux.reduce(function (s, lv) {
         return s + 2 * ((lv - c.feuillure) + feuillureH);
       }, 0) / 1000, 2);
-      var mlJointBattue = arrondi(n * (2 * Lv + 4 * Hv - c.jointBattueConstante) / 1000, 2);
+      // Largeur nominale (sans profil serrure ni jambage) : 48,08 m sur l'objet XG61202A (4+0, 2830 × 2720)
+      var mlJointBattue = arrondi(n * (2 * LvNominal + 4 * Hv - c.jointBattueConstante) / 1000, 2);
       accessoires = [
         { ref: acc.jointBattue.ref, designation: acc.jointBattue.designation, qte: mlJointBattue, unite: 'ML' },
         { ref: jointExt.ref, designation: jointExt.designation, qte: mlJointVitrage, unite: 'ML' },
@@ -631,6 +657,7 @@
           profilSerrure: ps && ps.vantail === idx + 1 ? ps.cote : null };
       }),
       vantailPrincipal: positionProfilSerrure(k, m),
+      jambage: jb ? { cote: jb.cote, vantail: jb.vantail } : null,
       pieces: pieces,
       debit: debit,
       barres: barres,
@@ -652,6 +679,7 @@
     quincaillerieFMF100: quincaillerieFMF100,
     quincaillerieFMFUnico: quincaillerieFMFUnico,
     montagesFMF150: montagesFMF150,
+    jambage: jambage,
     fermetureUnico: fermetureUnico,
     fermeture: fermeture,
     combinaisonsParclosage: combinaisonsParclosage,

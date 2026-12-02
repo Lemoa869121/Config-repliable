@@ -101,6 +101,19 @@ l'ordre de préférence **joint extérieur 905312 puis 905314 ; joint intérieur
 
 Les longueurs de parcloses, les dimensions de verre et les métrages de joints ne changent pas (profondeur de parclose 20 mm partout).
 
+## 5 quater. Presto n + 0 pair : jambage sans dormant (02/12/2026)
+
+Source : objet XG61202A (Presto I 4+0, 2830 × 2720) ; Forster le 02/12/2026 : cas standard.
+Quand tous les vantaux sont d'un côté et en nombre pair (2+0, 4+0, 6+0… et 0+2, 0+4…), corps 50 :
+- pas de montant de dormant côté fermeture ; dormant haut de longueur L, coupé 90° côté jambage ;
+- montant extérieur du dernier vantail : 32851 (H − 70), coupe 90° / 90° (à confirmer) ;
+- tube RR50502 (non Forster) de hauteur H à la place du dormant ;
+- Lv = (L − 120)/n + 30 ; cote d'axe côté jambage Lv + 35 (côté mur Lv + 25, courants Lv − 30) ;
+- joint de battue sur la largeur nominale (L − 110)/n + 30 (48,08 m sur XG61202A) ;
+- traverses hautes en Z en ouverture intérieure (l'objet XG61202A les met en T : erreur confirmée) ;
+- 916320 / 916322 : 2 + 2 par vantail (maintenu, l'objet en compte 1 + 1).
+n + 0 impair (3+0, 5+0…) : dormant complet, comme la liste de débit. Corps 20 et Unico : non traité.
+
 ## 6. Répartition des vantaux
 
 k = vantaux repliés à gauche, m = à droite. « 3 » seul = 3 à gauche, 0 à droite.
@@ -144,7 +157,7 @@ k = vantaux à gauche, m = à droite, n = k + m, L = largeur de baie.
 | Article | Règle |
 |---|---|
 | GJ10530HOL / HOR (sets de 3 paumelles) | Par groupe de g vantaux : floor(g/2) + 1 sets. Groupe gauche : 1 HOL + le reste en HOR ; groupe droit : le reste en HOL + 1 HOR (intérieur). Extérieur : HOL ↔ HOR |
-| GJ10530IH / EHL / EHR (montures) | Total floor((n − 1)/2). Une EH remplace une IH si k ≥ 1 et m ≥ 1 sont de parités différentes : intérieur EHL si le côté pair est à gauche, sinon EHR ; extérieur inversé |
+| GJ10530IH / EHL / EHR (montures) | Par groupe de g vantaux : floor((g − 1)/2) IH + 1 EH si g est pair (total floor(k/2) + floor(m/2)). Intérieur : groupe gauche pair → EHL, groupe droit pair → EHR ; extérieur inversé. Source : nomenclature Forster « Le repliable » p. 14-17 (02/12/2026), 24 configurations ; remplace la règle « une EH si parités différentes » (identique sauf deux côtés pairs ou n + 0 pair) |
 | GHLK-02 (aimants) | floor(n/2) + 1 |
 | GJ10530FO (pênes bas) | floor(n/2) |
 | 10500A/600, GH10430R, GH10430DC, GHPG16 | barres de 6000 mm : arrondi supérieur de L / 6000 |

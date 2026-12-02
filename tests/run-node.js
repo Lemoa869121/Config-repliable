@@ -186,6 +186,59 @@ c20.cas.forEach(function (cas) {
 });
 console.log('Corps 20 / mixte 20-50 : ' + (echecs20 ? echecs20 + ' position(s) en écart' : c20.cas.length + ' positions, ' + controles20 + ' contrôles OK'));
 
+// ---------- Montures et paumelles FMF 150 : nomenclature Forster « Le repliable » (02/12/2026) ----------
+var nomen = JSON.parse(fs.readFileSync(path.join(__dirname, 'cas-nomenclature-fmf150.json'), 'utf8'));
+var echecsNomen = 0;
+nomen.cas.forEach(function (c) {
+  var mt = Calcul.montagesFMF150(c.gauche, c.droite, c.sens);
+  var obtenu = { GJ10530IH: mt.montures - mt.ehl - mt.ehr, GJ10530EHL: mt.ehl, GJ10530EHR: mt.ehr, GJ10530HOR: mt.hor, GJ10530HOL: mt.hol };
+  var ko = Object.keys(c.attendu).filter(function (r) { return obtenu[r] !== c.attendu[r]; });
+  if (ko.length) { echecsNomen++; console.log('✗ nomenclature FMF150 ' + c.sens + ' ' + c.configuration + ' : ' + ko.map(function (r) { return r + ' ' + obtenu[r] + ' au lieu de ' + c.attendu[r]; }).join(', ')); }
+});
+console.log('Nomenclature FMF150 Forster : ' + (echecsNomen ? echecsNomen + ' écart(s)' : nomen.cas.length + ' / ' + nomen.cas.length + ' configurations conformes (montures et paumelles)'));
+
+// ---------- Presto n + 0 pair : objet XG61202A (I 4+0, 2830 × 2720), Forster le 02/12/2026 ----------
+var echecsXG = 0;
+(function () {
+  var r = Calcul.calculer({ gamme: 'presto', corps: '50', sens: 'int', gauche: 4, droite: 0, largeur: 2830, hauteur: 2720,
+    remplissage: '9', quincaillerie: 'fmf150', serrure: '3pts', cremone: 'levier' }, data);
+  var ko = [];
+  function ctrl(nom, ok, detail) { if (!ok) ko.push(nom + ' : ' + detail); }
+  if (!r.ok) { echecsXG++; console.log('✗ XG61202A : ' + r.erreurs.join(' ')); return; }
+  function ml(ref) { return Math.round(r.pieces.filter(function (p) { return p.ref === ref; }).reduce(function (s, p) { return s + p.longueur; }, 0)) / 1000; }
+  ctrl('Lv', r.cotes.Lv === 707.5, r.cotes.Lv);
+  ctrl('cotes d\'axe', r.cotes.axes.join(' ') === '732.5 677.5 677.5 742.5', r.cotes.axes.join(' '));
+  ctrl('32800 (haut + gauche)', ml('32800') === 5.55, ml('32800'));
+  ctrl('32851 jambage', ml('32851') === 2.65, ml('32851'));
+  ctrl('RR50502', ml('RR50502') === 2.72, ml('RR50502'));
+  ctrl('32855', ml('32855') === 2.27, ml('32855'));
+  ctrl('901246', ml('901246') === 24.46, ml('901246'));
+  // Traverses hautes en Z en intérieur (consigne du 02/12/2026 ; l'objet XG61202A les met en T) : T + Z = 13,51 + 8,01
+  ctrl('32803 + 32805', Math.round((ml('32803') + ml('32805')) * 100) / 100 === 21.52, ml('32803') + ' + ' + ml('32805'));
+  ctrl('traverses hautes en Z', r.pieces.filter(function (p) { return p.element === 'Traverse haute'; }).every(function (p) { return p.ref === '32805'; }), '');
+  var A = {}; r.accessoires.forEach(function (a) { A[a.ref] = a.qte; });
+  ctrl('joint de battue', A['905306'] === 48.08, A['905306']);
+  ctrl('joints vitrage', A['905312'] === 24.78 && A['905316'] === 24.78, A['905312'] + ' / ' + A['905316']);
+  ctrl('boutons', A['906579'] === 122, A['906579']);
+  ctrl('916320 / 916322 (2 + 2 par vantail, maintenu le 02/12/2026)', A['916320'] === 8 && A['916322'] === 8, A['916320'] + ' / ' + A['916322']);
+  ctrl('verres', r.verres.length === 1 && r.verres[0].qte === 4 && r.verres[0].largeur === 552 && r.verres[0].hauteur === 2514, JSON.stringify(r.verres));
+  var Q = {}; r.quincaillerie.forEach(function (x) { Q[x.ref] = x.qte; });
+  ctrl('montures int. 4+0 (nomenclature Forster)', Q.GJ10530IH === 1 && Q.GJ10530EHL === 1 && !Q.GJ10530EHR && Q.GJ10530HOR === 2 && Q.GJ10530HOL === 1, JSON.stringify(Q));
+  var F = {}; r.fermeture.lignes.forEach(function (x) { F[x.ref] = x.qte; });
+  ctrl('pièces de paumelle × 2', F['F19.3985.41'] === 2 && F['F19.3986.41'] === 4 && F['F19.3989.41'] === 2, JSON.stringify(F));
+  // Miroir 0+4 : tube à gauche
+  var r2 = Calcul.calculer({ gamme: 'presto', corps: '50', sens: 'int', gauche: 0, droite: 4, largeur: 2830, hauteur: 2720, remplissage: '9' }, data);
+  ctrl('0+4 miroir', r2.ok && r2.jambage.cote === 'g' && r2.cotes.axes.join(' ') === '742.5 677.5 677.5 732.5', r2.ok ? r2.cotes.axes.join(' ') : r2.erreurs);
+  // n + 0 impair (3+0) : dormant complet, comme la liste de débit
+  var r3 = Calcul.calculer({ gamme: 'presto', corps: '50', sens: 'int', gauche: 3, droite: 0, largeur: 3000, hauteur: 2165, remplissage: '9' }, data);
+  ctrl('3+0 sans jambage', r3.ok && !r3.jambage, '');
+  // Export Excel : tube en « Right »
+  var lig = ExportExcel.lignesImport(r).filter(function (l) { return l.article === 'RR50502'; })[0];
+  ctrl('export tube', lig && lig.emplacement === 'Right', JSON.stringify(lig));
+  if (ko.length) { echecsXG++; console.log('✗ XG61202A'); ko.forEach(function (x) { console.log('    ✗ ' + x); }); }
+  else console.log('Presto n + 0 pair (objet XG61202A, 4+0 et miroir 0+4) : conforme');
+})();
+
 // ---------- Unico : 22 positions du dossier Forster Pro du 19/11/2026 ----------
 function chargerUnico() {
   var u = JSON.parse(fs.readFileSync(path.join(racine, 'data', 'unico.json'), 'utf8'));
@@ -271,4 +324,4 @@ function arrondi2(x) { return Math.round(x * 100) / 100; }
   if (!(octets[0] === 0x50 && nbPieces === r.pieces.length && mixte === 1)) { echecsU++; console.log('✗ Unico export Excel'); }
 })();
 console.log('Unico : ' + (echecsU ? echecsU + ' écart(s)' : comparees + ' positions du dossier Forster Pro, ' + controlesU + ' contrôles OK'));
-process.exit(res.echecs || echecsExport || echecsFmf || echecs100 || echecsFerm || echecsPcl || echecs20 || echecsU ? 1 : 0);
+process.exit(res.echecs || echecsExport || echecsFmf || echecs100 || echecsFerm || echecsPcl || echecs20 || echecsU || echecsNomen || echecsXG ? 1 : 0);

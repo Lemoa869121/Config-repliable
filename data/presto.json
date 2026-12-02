@@ -39,7 +39,21 @@
         "feuillureHauteur": 140,
         "verreHauteur": 156
       },
-      "source": "Liste de débit Forster PRESTO repliables (2018, corrigée le 10/11/2026)"
+      "source": "Liste de débit Forster PRESTO repliables (2018, corrigée le 10/11/2026)",
+      "jambage": {
+        "source": "Objet XG61202A (Presto I 4+0, 2830 × 2720) – Forster le 02/12/2026 : cas standard",
+        "profil": {
+          "ref": "32851",
+          "designation": "PRESTO L 70MM (50MM)"
+        },
+        "tube": {
+          "ref": "RR50502",
+          "designation": "TUBE CARRÉ 50/50/2 (NON FORSTER)"
+        },
+        "deductionHauteur": 70,
+        "dormantLargeur": 120,
+        "axeExtreme": 35
+      }
     },
     "20": {
       "libelle": "Tout en corps de 20",
@@ -247,6 +261,10 @@
       [
         5,
         1
+      ],
+      [
+        4,
+        0
       ]
     ]
   },
