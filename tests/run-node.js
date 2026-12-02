@@ -259,6 +259,19 @@ var echecsXG = 0;
   else console.log('Presto n + 0 pair (objet XG61202A, 4+0 et miroir 0+4) : conforme');
 })();
 
+// ---------- Dessin de l'ouverture : plein / pointillé et pointe, relevés sur les plans Forster (02/12/2026) ----------
+var echecsTrait = 0;
+[
+  // [sens, k, m, attendu (P = plein, p = pointillé ; > pointe à droite, < pointe à gauche)]
+  ['ext', 3, 2, 'P> p> P> P< P<'], ['int', 3, 2, 'p> P> p> P< p<'],
+  ['ext', 3, 1, 'P> p> P> P<'], ['int', 3, 1, 'p> P> p> p<']
+].forEach(function (t) {
+  var r = Calcul.calculer({ corps: '50', sens: t[0], gauche: t[1], droite: t[2], largeur: 1000 * (t[1] + t[2]), hauteur: 2165, remplissage: '9' }, data);
+  var obtenu = r.vantaux.map(function (v) { var o = Calcul.traitOuverture(v.cote, v.din); return (o.plein ? 'P' : 'p') + (o.pointe === 'd' ? '>' : '<'); }).join(' ');
+  if (obtenu !== t[3]) { echecsTrait++; console.log('✗ dessin ' + t[0] + ' ' + t[1] + '+' + t[2] + ' : ' + obtenu + ' au lieu de ' + t[3]); }
+});
+console.log('Dessin des ouvertures : ' + (echecsTrait ? echecsTrait + ' écart(s)' : '4 plans Forster conformes (plein / pointillé, sens de la pointe)'));
+
 // ---------- Unico : 22 positions du dossier Forster Pro du 19/11/2026 ----------
 function chargerUnico() {
   var u = JSON.parse(fs.readFileSync(path.join(racine, 'data', 'unico.json'), 'utf8'));
@@ -344,4 +357,4 @@ function arrondi2(x) { return Math.round(x * 100) / 100; }
   if (!(octets[0] === 0x50 && nbPieces === r.pieces.length && mixte === 1)) { echecsU++; console.log('✗ Unico export Excel'); }
 })();
 console.log('Unico : ' + (echecsU ? echecsU + ' écart(s)' : comparees + ' positions du dossier Forster Pro, ' + controlesU + ' contrôles OK'));
-process.exit(res.echecs || echecsExport || echecsFmf || echecs100 || echecsFerm || echecsPcl || echecs20 || echecsU || echecsNomen || echecsXG ? 1 : 0);
+process.exit(res.echecs || echecsExport || echecsFmf || echecs100 || echecsFerm || echecsPcl || echecs20 || echecsU || echecsNomen || echecsXG || echecsTrait ? 1 : 0);

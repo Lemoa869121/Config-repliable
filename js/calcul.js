@@ -468,6 +468,15 @@
     return res;
   }
 
+  /* ---------- Dessin de l'ouverture (plans Forster, vue de l'extérieur) ----------
+   * Pointe du V vers le centre : à droite pour un vantail replié à gauche, à gauche pour un vantail replié à droite.
+   * Trait plein si le Din est du côté du repli (Din G à gauche, Din D à droite), pointillé sinon.
+   * Relevé sur les positions A 3+1, A 3+2, I 3+1, I 3+2 de la liste Presto et sur l'objet XG61202A. */
+  function traitOuverture(cote, din) {
+    var aGauche = cote === 'gauche';
+    return { pointe: aGauche ? 'd' : 'g', plein: aGauche ? din === 'L' : din === 'R' };
+  }
+
   /* ---------- Jambage sans dormant (Presto n + 0 pair) ----------
    * Tous les vantaux d'un côté et en nombre pair : le côté opposé n'a pas de montant de dormant.
    * Le dernier vantail reçoit un montant 32851 (H − 70) et un tube RR50502 (H) remplace le dormant.
@@ -744,6 +753,7 @@
     montagesFMF150: montagesFMF150,
     jambage: jambage,
     champsVitres: champsVitres,
+    traitOuverture: traitOuverture,
     fermetureUnico: fermetureUnico,
     fermeture: fermeture,
     combinaisonsParclosage: combinaisonsParclosage,

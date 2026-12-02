@@ -124,9 +124,13 @@
           yb -= t.vue * ech;
         });
       }
-      // Lignes d'ouverture en V : pointe côté paumelles (côté droit en Din G, gauche en Din D, comme les plans Forster)
-      var pivot = v.din === 'L' ? gx + gw : gx, oppose = v.din === 'L' ? gx : gx + gw;
-      s.push('<polyline points="' + oppose + ',' + gy + ' ' + pivot + ',' + (gy + gh / 2) + ' ' + oppose + ',' + (gy + gh) + '" fill="none" stroke="' + encre + '" stroke-width="' + 0.1 * u + '"/>');
+      // Lignes d'ouverture en V, comme les plans Forster (positions A / I 3+1, 3+2, XG61202A) :
+      // pointe vers le centre (à droite pour les vantaux repliés à gauche, à gauche pour ceux repliés à droite) ;
+      // trait plein si le Din est du côté du repli (Din G à gauche, Din D à droite), pointillé sinon.
+      var tr = Calcul.traitOuverture(v.cote, v.din), plein = tr.plein;
+      var pivot = tr.pointe === 'd' ? gx + gw : gx, oppose = tr.pointe === 'd' ? gx : gx + gw;
+      s.push('<polyline points="' + oppose + ',' + gy + ' ' + pivot + ',' + (gy + gh / 2) + ' ' + oppose + ',' + (gy + gh) + '" fill="none" stroke="' + encre + '" stroke-width="' + (plein ? 0.12 : 0.14) * u + '"' +
+        (plein ? '' : ' stroke-dasharray="' + 0.7 * u + ' ' + 0.5 * u + '"') + '/>');
       var cx = gx + gw / 2, cy = gy + gh * 0.36;
       // Étiquette hexagonale
       var hw = 3.6 * u, hh = 1.7 * u, pt = 1.1 * u;
@@ -198,7 +202,7 @@
       tuile('Parclose', r.parclosage.choix.parclose + ' · ' + r.parclosage.choix.jointExterieur + ' / ' + r.parclosage.choix.jointInterieur) +
       '</div>');
 
-    html.push('<section class="section"><div class="bandeau">Schéma <span class="note">vue de l\'extérieur – vantaux 1.1, 1.2… de gauche à droite ; S : vantail semi-fixe ; ▮ : poignée (vantail principal) ; T / Z : profil des montants et de la traverse haute ; J : montant de jambage 32851 ; ⁵⁰ : profil serrure en 50</span></div><div class="schema">' + schema(r) + '</div></section>');
+    html.push('<section class="section"><div class="bandeau">Schéma <span class="note">vue de l\'extérieur – vantaux 1.1, 1.2… de gauche à droite ; ouverture en trait plein ou pointillé comme les plans Forster ; S : vantail semi-fixe ; ▮ : poignée (vantail principal) ; T / Z : profil des montants et de la traverse haute ; J : montant de jambage 32851 ; ⁵⁰ : profil serrure en 50</span></div><div class="schema">' + schema(r) + '</div></section>');
 
     // Débit
     var lignes = '';

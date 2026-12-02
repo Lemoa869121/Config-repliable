@@ -130,6 +130,12 @@ Résultat sur XG61202A : parcloses 365 / 987,5 / 987,5, verres 389 / 1012 / 1012
 (Forster 33,48 et 163 avec un vantail côté tube de 737,5 ; 707,5 confirmé par Forster le 02/12/2026).
 Corps 20, mixte 20/50 et Unico : profils de traverse à fournir.
 
+## 5 sexies. Dessin des ouvertures sur le schéma (02/12/2026)
+
+Comme les plans Forster (positions A / I 3+1 et 3+2 de la liste Presto, objet XG61202A) :
+- pointe du V vers le centre : à droite pour les vantaux repliés à gauche, à gauche pour ceux repliés à droite ;
+- trait plein si le Din est du côté du repli (Din G pour un vantail replié à gauche, Din D pour un vantail replié à droite), pointillé sinon.
+
 ## 6. Répartition des vantaux
 
 k = vantaux repliés à gauche, m = à droite. « 3 » seul = 3 à gauche, 0 à droite.
