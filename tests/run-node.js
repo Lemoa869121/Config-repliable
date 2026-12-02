@@ -277,13 +277,14 @@ var echecsTrait = 0;
   [[15990, '2x6000 + 1x3990'], [24170, '4x6000 + 1x170'], [12000, '2x6000'], [6000, '1x6000'], [5999, '1x5999'], [6000.5, '1x6000 + 1x0.5']].forEach(function (t) {
     if (lg(t[0]) !== t[1]) ko.push(t[0] + ' → ' + lg(t[0]) + ' au lieu de ' + t[1]);
   });
-  // Joint de battue 48,08 m de l'objet XG61202A → 8 × 6000 + 80
+  // Joints au mètre laissés tels quels (consigne du 02/12/2026) : joint de battue 48,08 m de l'objet XG61202A → 1 × 48080
   var rx = Calcul.calculer({ corps: '50', sens: 'int', gauche: 4, droite: 0, largeur: 2830, hauteur: 2720, remplissage: '9' }, data);
   var jb = ExportExcel.lignesImport(rx).filter(function (l) { return l.article === '905306'; }).map(function (x) { return x.quantite + 'x' + x.longueur; }).join(' + ');
-  if (jb !== '8x6000 + 1x80') ko.push('905306 : ' + jb);
-  if (ExportExcel.lignesImport(rx).some(function (l) { return l.longueur > 6000; })) ko.push('ligne > 6000 restante');
+  if (jb !== '1x48080') ko.push('905306 : ' + jb);
+  // Profilé de plus de 6 m (Unico FMF : morceaux ≤ 6000) et ligne au mètre non découpée
+  if (ExportExcel.decouperBarres([{ article: 'J', longueur: 15990, quantite: 1, auMetre: true }]).length !== 1) ko.push('ligne au mètre découpée');
   if (ko.length) { echecsTrait++; console.log('✗ export barres 6 m : ' + ko.join(' ; ')); }
-  else console.log('Export Excel : longueurs > 6 m en barres de 6000 + reste (7 contrôles OK)');
+  else console.log('Export Excel : longueurs > 6 m en barres de 6000 + reste (8 contrôles OK, joints au mètre inchangés)');
 })();
 console.log('Dessin des ouvertures : ' + (echecsTrait ? echecsTrait + ' écart(s)' : '4 plans Forster conformes (plein / pointillé, sens de la pointe)'));
 
