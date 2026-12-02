@@ -2,14 +2,14 @@
   "version": 1,
   "gamme": "unico",
   "source": "Dossier de fabrication Forster Pro « FFR Unico Repliable » du 19/11/2026 (ferrure UNICO-FALT-01) – consigne Forster du 19/11/2026 : ferrure Unico du dossier à la place des choix Presto",
+  "incompatibilites": "FFR018FND : jamais avec 907350 / 907353 (poignée et rosace du dossier Forster Pro) → FFR019FND (consigne du 02/12/2026).",
   "remarque": "P = nombre de paires de vantaux = floor(n / 2) (2+1 → 1, 3+1 → 2, 8+1 → 4). Quantité = fixe + parPaire × P. Pas de choix serrure 1 point / 3 points ni de crémone en Unico : la ferrure est imposée par l'épaisseur.",
   "ferrures": {
     "50": {
       "libelle": "Ferrure Unico 50 (serrure 3 points FFR018FND)",
       "articles": [
         { "ref": "FFR018FND", "designation": "SERRURE 3PTS UNICO PENE 1/2 TOUR TETIERE FILANTE", "fixe": 1, "groupe": "Serrure" },
-        { "ref": "907350", "designation": "POIGNEE EN ACIER INOX BROSSE, FORME RONDE", "fixe": 2, "groupe": "Serrure" },
-        { "ref": "907353", "designation": "ROSACE POUR CP, EN INOX BROSSE, FORME RONDE", "fixe": 2, "groupe": "Serrure" },
+        { "ref": "FFR019FND", "designation": "KIT N°1 (POIGNEE) POUR SERRURE FFR018FND", "fixe": 1, "groupe": "Serrure", "remarque": "Consigne Forster du 02/12/2026 : avec FFR018FND, kit FFR019FND et non 907350 / 907353 (incompatibles) ; quantité 1 comme en Presto" },
         { "ref": "987010", "designation": "PLAQUE DE GUIDAGE 10 MM HAUTE", "parPaire": 1, "groupe": "Verrouillage des vantaux" },
         { "ref": "987011", "designation": "PLAQUE DE GUIDAGE 10 MM BAS", "parPaire": 1, "groupe": "Verrouillage des vantaux" },
         { "ref": "987072", "designation": "ATTACHE DE GUIDAGE", "parPaire": 3, "groupe": "Verrouillage des vantaux" },

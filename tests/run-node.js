@@ -334,7 +334,11 @@ cu.cas.forEach(function (cas) {
   // Pièces : ferrure, accessoires, quincaillerie
   var Q = {}; r.accessoires.concat(r.fermeture.lignes, r.quincaillerie).filter(function (x) { return x.unite === 'Pce'; })
     .forEach(function (x) { Q[x.ref] = (Q[x.ref] || 0) + x.qte; });
-  e = ecarts(cas.pieces, Q); ctrl('pièces (ferrure, accessoires, FMF)', !e.length, e.join(' ; '));
+  // Consigne du 02/12/2026 : avec la serrure FFR018FND, kit FFR019FND × 1 à la place de 907350 / 907353 (incompatibles)
+  var attP = {}; Object.keys(cas.pieces).forEach(function (k) { attP[k] = cas.pieces[k]; });
+  if (attP.FFR018FND) { delete attP['907350']; delete attP['907353']; attP.FFR019FND = 1; }
+  ctrl('FFR018FND sans 907350 / 907353', !(Q.FFR018FND && (Q['907350'] || Q['907353'])), JSON.stringify(Q));
+  e = ecarts(attP, Q); ctrl('pièces (ferrure, accessoires, FMF)', !e.length, e.join(' ; '));
   // Profilés Mantion : longueur totale par article
   var F = {}; r.pieces.filter(function (p) { return p.famille === 'fmf'; }).forEach(function (p) { F[p.ref] = arrondi1((F[p.ref] || 0) + p.longueur); });
   Object.keys(cas.fmfLongueurs).forEach(function (ref) {

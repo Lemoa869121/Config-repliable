@@ -290,7 +290,7 @@ Pv = périmètre de chaque vantail 2 (Lv + Hv) ; Pg = périmètre de chaque verr
 
 ### 13.4 Ferrure (P = floor(n / 2))
 
-- Unico 50 et 50+30 : FFR018FND × 1, 907350 × 2, 907353 × 2 ; 987010, 987011, 987454, 987702 × P ; 987072 × 3P ; 987081 × 2P.
+- Unico 50 et 50+30 : FFR018FND × 1, FFR019FND (kit n°1) × 1 – jamais 907350 / 907353 avec la FFR018FND, incompatibles (consigne du 02/12/2026 ; le dossier Forster Pro les mettait) ; 987010, 987011, 987454, 987702 × P ; 987072 × 3P ; 987081 × 2P.
 - Unico 30 : 987499 × 1, 907327 × 2, 907337 × 2, 987009 × 1 ; 987071 × (4 + 2P) (à confirmer : n + 3 donne les mêmes valeurs
   sur le dossier) ; XA00001, XA00003, XA00004 × P ; XA00002, XA00005 × 2P (références provisoires du dossier).
 - Pas de choix serrure / crémone ni de pièces de paumelle FFR.065F à 069F en Unico.
