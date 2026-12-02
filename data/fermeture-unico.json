@@ -3,7 +3,7 @@
   "gamme": "unico",
   "source": "Dossier de fabrication Forster Pro « FFR Unico Repliable » du 19/11/2026 (ferrure UNICO-FALT-01) – consigne Forster du 19/11/2026 : ferrure Unico du dossier à la place des choix Presto",
   "incompatibilites": "FFR018FND : jamais avec 907350 / 907353 (poignée et rosace du dossier Forster Pro) → FFR019FND (consigne du 02/12/2026).",
-  "remarque": "P = nombre de paires de vantaux = floor(n / 2) (2+1 → 1, 3+1 → 2, 8+1 → 4). Quantité = fixe + parPaire × P. Pas de choix serrure 1 point / 3 points ni de crémone en Unico : la ferrure est imposée par l'épaisseur.",
+  "remarque": "P = nombre de paires de vantaux = floor(n / 2) (2+1 → 1, 3+1 → 2, 8+1 → 4). Quantité = fixe + parPaire × P. Pas de choix serrure 1 point / 3 points ni de crémone en Unico : la ferrure est imposée par l'épaisseur. Kits WSS (data/wss.json, consignes du 02/12/2026) : kits crémone sur toutes les portes, kits serrure WSS à la place de la serrure sur les portes paires ; remplacent les pièces provisoires XA00001 à XA00005 de l'Unico 30.",
   "ferrures": {
     "50": {
       "libelle": "Ferrure Unico 50 (serrure 3 points FFR018FND)",
@@ -136,45 +136,5 @@
     "50": "50",
     "30": "30",
     "50+30": "50"
-  },
-  "wss": {
-    "source": "Forster « Le repliable » (forster unico), nomenclature quincaillerie p. 15 (extérieur) et p. 17 (intérieur), colonnes « Optionnel » – fourni le 02/12/2026",
-    "remarque": "Formules retrouvant les 12 configurations des deux tableaux (2+0 à 6+0). Hors tableau : mêmes formules, à confirmer. Colonne « forster Standard Schloss » (ext.) et 987454 (int.) non reprises : serrure FFR018FND et 987454 déjà dans la ferrure. 02.820.11.20.010 (en italique sous 02.242.1225.112) non repris : variante.",
-    "corps": [
-      "50",
-      "50+30"
-    ],
-    "articles": [
-      {
-        "ref": "F19.3987.41",
-        "designation": "FFR.067F.ND.A – WSS 02.242.1225.112",
-        "regle": {
-          "ext": "demiSuperieurParCote",
-          "int": "demiSuperieurTotal"
-        }
-      },
-      {
-        "ref": "F19.3985.41",
-        "designation": "FFR.065F.ND.A – WSS 07.344.0000.426",
-        "regle": {
-          "ext": "demiInferieurTotal",
-          "int": "pairesParCote"
-        }
-      },
-      {
-        "ref": "WSS 01.333.2000",
-        "designation": "VERROU WSS 01.333.2000 – DIN L (+ 2 caches de têtière 990936)",
-        "regle": {
-          "int": "verrouDinL"
-        }
-      },
-      {
-        "ref": "WSS 01.332.2000",
-        "designation": "VERROU WSS 01.332.2000 – DIN R (+ 2 caches de têtière 990936)",
-        "regle": {
-          "int": "verrouDinR"
-        }
-      }
-    ]
   }
 }

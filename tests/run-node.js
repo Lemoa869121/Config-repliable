@@ -91,6 +91,8 @@ console.log('Quincaillerie FMF100 : ' + (echecs100 ? echecs100 + ' écart(s)' : 
 var ferm = JSON.parse(fs.readFileSync(path.join(racine, 'data', 'fermeture-presto.json'), 'utf8'));
 data.quincailleries = { fmf150: q, fmf100: q100 };
 data.fermeture = ferm;
+var wss = JSON.parse(fs.readFileSync(path.join(racine, 'data', 'wss.json'), 'utf8'));
+ferm.wss = wss;
 var echecsFerm = 0;
 function qte(r, ref) { var l = r.fermeture.lignes.filter(function (x) { return x.ref === ref; })[0]; return l ? l.qte : 0; }
 // Multiplicateurs donnés par Forster le 13/11/2026
@@ -101,7 +103,9 @@ function qte(r, ref) { var l = r.fermeture.lignes.filter(function (x) { return x
     var c = { corps: '50', sens: 'int', gauche: t[0], droite: t[1], largeur: 900 * (t[0] + t[1]), hauteur: 2200,
       remplissage: 9, quincaillerie: quinc, serrure: '1pt', cremone: 'levier' };
     var r = Calcul.calculer(c, data);
-    var attendu = [1, 2, 1, 2, 1].map(function (x) { return x * t[2]; }).join(',');
+    // Kit crémone WSS (= anciennes pièces de paumelle) × paires ; porte paire : + 1 F19.3983.41 par kit serrure (FFR.055F)
+    var kitsS = (t[0] % 2 === 0 && t[1] % 2 === 0) ? (t[0] > 0 ? 1 : 0) + (t[1] > 0 ? 1 : 0) : 0;
+    var attendu = [1, 2, 1, 2, 1].map(function (x, i) { return x * t[2] + (i === 3 ? kitsS : 0); }).join(',');
     var obtenu = r.ok ? ['F19.3985.41', 'F19.3986.41', 'F19.3987.41', 'F19.3983.41', 'F19.3989.41'].map(function (ref) { return qte(r, ref); }).join(',') : r.erreurs.join(' ');
     if (obtenu !== attendu) { echecsFerm++; console.log('✗ pièces de paumelle ' + t[0] + '+' + t[1] + ' ' + quinc + ' : ' + obtenu + ' au lieu de ' + attendu); }
   });
@@ -117,7 +121,37 @@ function qte(r, ref) { var l = r.fermeture.lignes.filter(function (x) { return x
     qte(r, t[2] === '1pt' ? 'F19.3969.41' : 'F19.3974.41') === 1;
   if (!ok) { echecsFerm++; console.log('✗ serrurerie ' + t[0] + '+' + t[1] + ' ' + t[2] + ' : ' + JSON.stringify(r.fermeture || r.erreurs)); }
 });
-console.log('Serrurerie : ' + (echecsFerm ? echecsFerm + ' écart(s)' : '17 multiplicateurs Forster × 2 quincailleries + 5 cas serrure / crémone conformes'));
+// Kits WSS (consignes Forster du 02/12/2026)
+[
+  // [gauche, droite, kits serrure, kits crémone]
+  [1, 2, 0, 1], [3, 2, 0, 2], [5, 5, 0, 4], [2, 0, 1, 1], [4, 0, 1, 2], [2, 4, 2, 3], [6, 0, 1, 3], [2, 2, 2, 2]
+].forEach(function (t) {
+  var c = { corps: '50', sens: 'ext', gauche: t[0], droite: t[1], largeur: 900 * (t[0] + t[1]), hauteur: 2200, remplissage: 9, serrure: '3pts', cremone: 'levier' };
+  var r = Calcul.calculer(c, data), ko = [];
+  if (!r.ok) { echecsFerm++; console.log('✗ kits WSS ' + t[0] + '+' + t[1] + ' : ' + r.erreurs); return; }
+  var w = r.fermeture.wss;
+  if (w.kitsSerrure !== t[2] || w.kitsCremone !== t[3]) ko.push('kits ' + w.kitsSerrure + ' / ' + w.kitsCremone);
+  var paire = t[2] > 0;
+  // Porte paire : pas de serrure 1 / 3 points ; FFR.051F / 052F selon le Din des vantaux principaux ; sans FFR.057F, 087F, 987.081
+  if (paire && qte(r, 'F19.3974.41')) ko.push('serrure 3 points sur porte paire');
+  if (!paire && qte(r, 'F19.3974.41') !== 1) ko.push('serrure 3 points absente');
+  var nbDin = qte(r, 'F19.3979.41') + qte(r, 'F19.3980.41');
+  if (nbDin !== t[2]) ko.push('051 / 052 : ' + nbDin);
+  if (paire && (qte(r, 'FFR.057F.ND.A') || qte(r, 'FFR.087F.ND.A') || qte(r, '987081'))) ko.push('057 / 087 / 987081 présents en porte paire');
+  if (!paire && (qte(r, 'FFR.087F.ND.A') !== t[3] || qte(r, '987081') !== t[3])) ko.push('087 / 987081 absents en porte impaire');
+  // F19.3983.41 : 1 par kit serrure + 2 par kit crémone (réf. commune FFR.055F / FFR.068F)
+  if (qte(r, 'F19.3983.41') !== t[2] + 2 * t[3]) ko.push('F19.3983.41 : ' + qte(r, 'F19.3983.41'));
+  // F19.3982.41 (FFR.054F) et F19.3987.41 (FFR.067F) séparés
+  if (qte(r, 'F19.3982.41') !== t[2] || qte(r, 'F19.3987.41') !== t[3]) ko.push('054 / 067 mélangés');
+  if (ko.length) { echecsFerm++; console.log('✗ kits WSS ' + t[0] + '+' + t[1] + ' : ' + ko.join(' ; ')); }
+});
+// Din du vantail principal : extérieur 2+0 → Din D sur le 2e vantail → FFR.052F
+(function () {
+  var r = Calcul.calculer({ corps: '50', sens: 'ext', gauche: 2, droite: 0, largeur: 1800, hauteur: 2200, remplissage: 9 }, data);
+  var d = r.vantaux[1].din === 'L' ? 'F19.3979.41' : 'F19.3980.41';
+  if (qte(r, d) !== 1) { echecsFerm++; console.log('✗ kit serrure WSS : Din du vantail principal'); }
+})();
+console.log('Serrurerie : ' + (echecsFerm ? echecsFerm + ' écart(s)' : '17 multiplicateurs Forster × 2 quincailleries + 5 cas serrure / crémone + 8 cas de kits WSS conformes'));
 
 // Parclosage : tableau Forster Presto (y + a1 + a2 + b = 47), choix par défaut, épaisseurs hors tableau
 var pcl = data.parclosage, echecsPcl = 0;
@@ -328,6 +362,7 @@ function chargerUnico() {
   var u = JSON.parse(fs.readFileSync(path.join(racine, 'data', 'unico.json'), 'utf8'));
   u.quincailleries = { fmf150: JSON.parse(fs.readFileSync(path.join(racine, 'data', 'fmf-unico.json'), 'utf8')) };
   u.fermeture = JSON.parse(fs.readFileSync(path.join(racine, 'data', 'fermeture-unico.json'), 'utf8'));
+  u.fermeture.kitsWSS = JSON.parse(fs.readFileSync(path.join(racine, 'data', 'wss.json'), 'utf8'));
   return u;
 }
 var dataU = chargerUnico();
@@ -368,11 +403,13 @@ cu.cas.forEach(function (cas) {
   });
   // Pièces : ferrure, accessoires, quincaillerie
   // Pièces WSS (option « Le repliable ») absentes du dossier Forster Pro : hors comparaison
-  var Q = {}; r.accessoires.concat(r.fermeture.lignes.filter(function (x) { return x.groupe !== 'Pièces WSS (option)'; }), r.quincaillerie).filter(function (x) { return x.unite === 'Pce'; })
+  var Q = {}; r.accessoires.concat(r.fermeture.lignes.filter(function (x) { return !/^Kit (serrure|crémone) WSS$/.test(x.groupe); }), r.quincaillerie).filter(function (x) { return x.unite === 'Pce'; })
     .forEach(function (x) { Q[x.ref] = (Q[x.ref] || 0) + x.qte; });
   // Consigne du 02/12/2026 : avec la serrure FFR018FND, kit FFR019FND × 1 à la place de 907350 / 907353 (incompatibles)
   var attP = {}; Object.keys(cas.pieces).forEach(function (k) { attP[k] = cas.pieces[k]; });
   if (attP.FFR018FND) { delete attP['907350']; delete attP['907353']; attP.FFR019FND = 1; }
+  // Kits WSS (02/12/2026) : remplacent les pièces provisoires XA00001 à XA00005 ; kits hors comparaison
+  Object.keys(attP).forEach(function (k) { if (/^XA\d+/.test(k) || k === '987081') delete attP[k]; });
   ctrl('FFR018FND sans 907350 / 907353', !(Q.FFR018FND && (Q['907350'] || Q['907353'])), JSON.stringify(Q));
   e = ecarts(attP, Q); ctrl('pièces (ferrure, accessoires, FMF)', !e.length, e.join(' ; '));
   // Profilés Mantion : longueur totale par article
@@ -433,24 +470,19 @@ function arrondi2(x) { return Math.round(x * 100) / 100; }
   controlesU += 5;
   if (ko.length) { echecsU++; console.log('✗ Unico traverses : ' + ko.join(' ; ')); }
 })();
-// Pièces WSS Unico : tableaux « Le repliable » p. 15 (ext.) et p. 17 (int.) – [067, 065, verrou Din L, verrou Din R]
+// Kits WSS en Unico : kits complets ; porte paire → kits serrure WSS à la place de la serrure du dossier
 (function () {
   var ko = [];
-  var ext = { '2+0': [1, 1], '3+0': [2, 1], '2+1': [2, 1], '3+1': [3, 2], '2+2': [2, 2], '4+0': [2, 2], '5+0': [3, 2], '4+1': [3, 2], '3+2': [3, 2], '5+1': [4, 3], '3+3': [4, 3], '6+0': [3, 3] };
-  var int = { '2+0': [1, 1, 0, 0], '3+0': [2, 1, 0, 1], '2+1': [2, 1, 1, 0], '3+1': [2, 1, 1, 0], '2+2': [2, 2, 0, 0], '4+0': [2, 2, 0, 0], '5+0': [3, 2, 0, 1], '4+1': [3, 2, 1, 0], '3+2': [3, 2, 0, 1], '5+1': [3, 2, 1, 0], '3+3': [3, 2, 0, 1], '6+0': [3, 3, 0, 0] };
-  Object.keys(ext).forEach(function (c) {
-    var km = c.split('+').map(Number);
-    var e = Calcul.piecesWSSUnico(km[0], km[1], 'ext'), i = Calcul.piecesWSSUnico(km[0], km[1], 'int');
-    if (e.slice(0, 2).join() !== ext[c].join() || e[2] || e[3]) ko.push('ext ' + c + ' : ' + e);
-    if (i.join() !== int[c].join()) ko.push('int ' + c + ' : ' + i + ' au lieu de ' + int[c]);
-  });
+  function q(r, ref) { var l = r.fermeture.lignes.filter(function (x) { return x.ref === ref; })[0]; return l ? l.qte : 0; }
   var r = Calcul.calculer({ gamme: 'unico', corps: '50', sens: 'ext', gauche: 3, droite: 1, largeur: 4000, hauteur: 2165, remplissage: '24' }, dataU);
-  var q = {}; r.fermeture.lignes.forEach(function (l) { q[l.ref] = l.qte; });
-  if (q['F19.3987.41'] !== 3 || q['F19.3985.41'] !== 2) ko.push('Unico 50 ext 3+1 : ' + JSON.stringify(q));
-  var r2 = Calcul.calculer({ gamme: 'unico', corps: '50', sens: 'ext', gauche: 3, droite: 1, largeur: 4000, hauteur: 2165, remplissage: '24', wss: false }, dataU);
-  if (r2.fermeture.lignes.some(function (l) { return l.groupe === 'Pièces WSS (option)'; })) ko.push('option WSS décochée ignorée');
-  if (ko.length) { echecsU++; console.log('✗ WSS Unico : ' + ko.join(' ; ')); }
-  else console.log('Pièces WSS Unico : 24 configurations « Le repliable » conformes (ext. / int.), option décochable');
+  if (!q(r, 'FFR018FND') || q(r, 'FFR.087F.ND.A') !== 1 || q(r, 'F19.3985.41') !== 1) ko.push('Unico 50 3+1 (impaire) : ' + JSON.stringify(r.fermeture.lignes.map(function (l) { return l.ref + '×' + l.qte; })));
+  var r2 = Calcul.calculer({ gamme: 'unico', corps: '50', sens: 'ext', gauche: 2, droite: 4, largeur: 6000, hauteur: 2165, remplissage: '24' }, dataU);
+  if (q(r2, 'FFR018FND') || q(r2, 'FFR019FND') || q(r2, 'FFR.057F.ND.A') !== 2 || q(r2, 'FFR.087F.ND.A') !== 3 || q(r2, '987081') < 3) ko.push('Unico 50 2+4 (paire) : ' + JSON.stringify(r2.fermeture.lignes.map(function (l) { return l.ref + '×' + l.qte; })));
+  var r3 = Calcul.calculer({ gamme: 'unico', corps: '30', sens: 'ext', gauche: 2, droite: 1, largeur: 3310, hauteur: 3036, remplissage: '24' }, dataU);
+  if (r3.fermeture.lignes.some(function (l) { return /^XA/.test(l.ref); }) || q(r3, 'F19.3986.41') !== 2) ko.push('Unico 30 : XA remplacés par le kit crémone');
+  controlesU += 3;
+  if (ko.length) { echecsU++; console.log('✗ kits WSS Unico : ' + ko.join(' ; ')); }
+  else console.log('Kits WSS Unico : kits complets, serrure WSS sur porte paire, XA remplacés');
 })();
 console.log('Unico : ' + (echecsU ? echecsU + ' écart(s)' : comparees + ' positions du dossier Forster Pro, ' + controlesU + ' contrôles OK'));
 process.exit(res.echecs || echecsExport || echecsFmf || echecs100 || echecsFerm || echecsPcl || echecs20 || echecsU || echecsNomen || echecsXG || echecsTrait ? 1 : 0);

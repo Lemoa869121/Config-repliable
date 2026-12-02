@@ -300,6 +300,39 @@
   /* Paires de vantaux repliés : floor(k/2) + floor(m/2) (3+1 → 1, 5+1 → 2, 4+3 → 3, 5+4 → 4…) */
   function pairesRepliees(k, m) { return Math.floor(k / 2) + Math.floor(m / 2); }
 
+  /* ---------- Kits WSS (consignes Forster du 02/12/2026), Presto et Unico ----------
+   * Porte « paire » : nombre pair de vantaux des deux côtés (2+0, 4+0, 2+2, 2+4…).
+   * Kits crémone = floor(k/2) + floor(m/2) (1+2 → 1, 3+2 → 2, 5+5 → 4, 2+0 → 1, 4+0 → 2, 2+4 → 3, 6+0 → 3).
+   * Porte paire : 1 kit serrure WSS par côté équipé (à la place de la serrure de la gamme), avec FFR.051F (Din L)
+   * ou FFR.052F (Din R) selon le Din du vantail principal du côté (vantail à la rencontre, ou au jambage en n + 0).
+   * Presto porte paire : kit serrure sans FFR.057F, kits crémone sans FFR.087F ni 987.081 ; Unico : kits complets.
+   * Renvoie { paire, kitsSerrure, kitsCremone, lignes }. */
+  function portePaire(k, m) { return k % 2 === 0 && m % 2 === 0; }
+  function kitsWSS(cfg, w, gamme) {
+    var k = cfg.gauche, m = cfg.droite, paire = portePaire(k, m), complet = gamme === 'unico' || !paire;
+    var din = dinVantaux(k, m, cfg.sens);
+    var principaux = [];
+    if (paire) {
+      if (k > 0) principaux.push(din[k - 1]);
+      if (m > 0) principaux.push(din[k]);
+    }
+    var nbCremone = pairesRepliees(k, m), lignes = [];
+    principaux.forEach(function (d) {
+      w.kitSerrure.articles.forEach(function (a) {
+        if (a.din && a.din !== d) return;
+        if (a.retireEnPrestoPaire && !complet) return;
+        lignes.push({ article: a, qte: a.qte, groupe: w.kitSerrure.libelle });
+      });
+    });
+    if (nbCremone > 0) {
+      w.kitCremone.articles.forEach(function (a) {
+        if (a.retireEnPrestoPaire && !complet) return;
+        lignes.push({ article: a, qte: a.qte * nbCremone, groupe: w.kitCremone.libelle });
+      });
+    }
+    return { paire: paire, kitsSerrure: principaux.length, kitsCremone: nbCremone, dinPrincipaux: principaux, lignes: lignes };
+  }
+
   function fermeture(cfg, f, quincaillerie) {
     var lignes = [], index = {};
     function ajouter(a, qte, groupe) {
@@ -308,32 +341,23 @@
       index[a.ref] = { ref: a.ref, designation: a.designation, qte: qte, unite: 'Pce', groupe: groupe };
       lignes.push(index[a.ref]);
     }
-    var serrure = f.serrures[cfg.serrure] || f.serrures['1pt'];
-    serrure.articles.forEach(function (a) { ajouter(a, a.qte, 'Serrure'); });
+    // Presto (02/12/2026) : serrure 1 ou 3 points seulement sur les portes impaires ; porte paire → kits serrure WSS
+    var kw = f.wss ? kitsWSS(cfg, f.wss, 'presto') : null;
+    var serrure = null;
+    if (!kw || !kw.paire) {
+      serrure = f.serrures[cfg.serrure] || f.serrures['1pt'];
+      serrure.articles.forEach(function (a) { ajouter(a, a.qte, 'Serrure'); });
+    }
     var cremone = null;
     if (avecCremone(cfg.gauche, cfg.droite)) {
       cremone = f.cremones[cfg.cremone] || f.cremones.levier;
       cremone.articles.forEach(function (a) { ajouter(a, a.qte, 'Crémone'); });
     }
     var paires = pairesRepliees(cfg.gauche, cfg.droite);
-    f.piecesPaumelle.articles.forEach(function (a) { ajouter(a, a.parPaire * paires, 'Pièces de paumelle'); });
-    return { lignes: lignes, serrure: serrure.libelle, cremone: cremone ? cremone.libelle : null, paires: paires };
-  }
-
-  /* ---------- Pièces WSS Unico (Forster « Le repliable », p. 15 et 17, 02/12/2026) ----------
-   * Formules retrouvant les 12 configurations (2+0 … 6+0) des deux tableaux :
-   *  - WSS 02.242.1225.112 (F19.3987.41) : ext. ceil(k/2) + ceil(m/2) ; int. ceil(n/2)
-   *  - WSS 07.344.0000.426 (F19.3985.41) : ext. floor(n/2) ; int. floor(k/2) + floor(m/2)
-   *  - verrou WSS 01.333.2000 (Din L) / 01.332.2000 (Din R), intérieur seulement, sauf si k et m sont pairs :
-   *    Din L quand un seul vantail est à droite (2+1, 3+1, 4+1, 5+1), sinon Din R (3+0, 5+0, 3+2, 3+3).
-   * Renvoie [067, 065, verrou Din L, verrou Din R]. */
-  var TABLEAU_WSS = ['2+0', '3+0', '2+1', '3+1', '2+2', '4+0', '5+0', '4+1', '3+2', '5+1', '3+3', '6+0'];
-  function horsTableauWSS(k, m) { return TABLEAU_WSS.indexOf(k + '+' + m) < 0; }
-  function piecesWSSUnico(k, m, sens) {
-    var n = k + m, deuxPairs = k % 2 === 0 && m % 2 === 0;
-    if (sens === 'ext') return [Math.ceil(k / 2) + Math.ceil(m / 2), Math.floor(n / 2), 0, 0];
-    var verrou = deuxPairs ? 0 : 1;
-    return [Math.ceil(n / 2), Math.floor(k / 2) + Math.floor(m / 2), m === 1 ? verrou : 0, m === 1 ? 0 : verrou];
+    if (kw) kw.lignes.forEach(function (l) { ajouter(l.article, l.qte, l.groupe); });
+    else f.piecesPaumelle.articles.forEach(function (a) { ajouter(a, a.parPaire * paires, 'Pièces de paumelle'); });
+    return { lignes: lignes, serrure: serrure ? serrure.libelle : kw.kitsSerrure + ' kit(s) serrure WSS (porte paire)',
+      cremone: cremone ? cremone.libelle : null, paires: paires, wss: kw };
   }
 
   /* ---------- Ferrure Unico (dossier Forster Pro du 19/11/2026) ----------
@@ -341,20 +365,27 @@
   function fermetureUnico(cfg, f) {
     var fe = f.ferrures[f.ferrureParCorps[cfg.corps]];
     var P = Math.floor((cfg.gauche + cfg.droite) / 2);
-    var lignes = fe.articles.map(function (a) {
-      return { ref: a.ref, designation: a.designation, qte: (a.fixe || 0) + (a.parPaire || 0) * P, unite: 'Pce',
-        groupe: a.groupe, aConfirmer: a.aConfirmer || null };
-    }).filter(function (l) { return l.qte > 0; });
-    // Pièces WSS (« Le repliable », colonnes « Optionnel ») : Unico 50 et 50+30, cochées par défaut
-    if (f.wss && f.wss.corps.indexOf(cfg.corps) >= 0 && cfg.wss !== false) {
-      piecesWSSUnico(cfg.gauche, cfg.droite, cfg.sens).forEach(function (q, i) {
-        var a = f.wss.articles[i];
-        if (q > 0) lignes.push({ ref: a.ref, designation: a.designation, qte: q, unite: 'Pce', groupe: 'Pièces WSS (option)',
-          aConfirmer: horsTableauWSS(cfg.gauche, cfg.droite) ? 'configuration hors du tableau « Le repliable » : quantité par la formule, à confirmer' : null });
-      });
+    var kw = f.kitsWSS ? kitsWSS(cfg, f.kitsWSS, 'unico') : null;
+    var lignes = [], index = {};
+    function ajouter(ref, designation, qte, groupe, aConfirmer) {
+      if (!(qte > 0)) return;
+      if (index[ref]) { index[ref].qte += qte; return; }
+      index[ref] = { ref: ref, designation: designation, qte: qte, unite: 'Pce', groupe: groupe, aConfirmer: aConfirmer || null };
+      lignes.push(index[ref]);
     }
-    return { lignes: lignes, serrure: fe.libelle, cremone: null, paires: P, unico: true };
+    fe.articles.forEach(function (a) {
+      // Porte paire : kits serrure WSS à la place de la serrure du dossier ; pièces WSS provisoires (XA…) remplacées par les kits crémone
+      if (kw && kw.paire && a.groupe === 'Serrure') return;
+      if (kw && /^XA\d+/.test(a.ref)) return;
+      // 987081 : fourni par les kits crémone (« le paquet de 10 », consigne du 02/12/2026) au lieu de 2 × P pièces du dossier
+      if (kw && kw.kitsCremone > 0 && a.ref === '987081') return;
+      ajouter(a.ref, a.designation, (a.fixe || 0) + (a.parPaire || 0) * P, a.groupe, a.aConfirmer);
+    });
+    if (kw) kw.lignes.forEach(function (l) { ajouter(l.article.ref, l.article.designation, l.qte, l.groupe); });
+    var libelle = kw && kw.paire ? kw.kitsSerrure + ' kit(s) serrure WSS (porte paire) – ' + fe.libelle.replace(/ \(.*\)$/, '') : fe.libelle;
+    return { lignes: lignes, serrure: libelle, cremone: null, paires: P, unico: true, wss: kw };
   }
+
 
   /* ---------- Parclosage (tableau Forster Presto VP 3.8.22 / 3.8.23) ----------
    * Pour une épaisseur de remplissage y, liste des combinaisons parclose + joint extérieur + joint intérieur
@@ -793,7 +824,8 @@
     champsVitres: champsVitres,
     traitOuverture: traitOuverture,
     fermetureUnico: fermetureUnico,
-    piecesWSSUnico: piecesWSSUnico,
+    kitsWSS: kitsWSS,
+    portePaire: portePaire,
     fermeture: fermeture,
     combinaisonsParclosage: combinaisonsParclosage,
     positionProfilSerrure: positionProfilSerrure,

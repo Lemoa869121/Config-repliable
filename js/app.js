@@ -35,7 +35,6 @@
       corps: f.get('corps') || '50',
       remplissage: f.get('remplissage') || '9',
       matiereParclose: f.get('matiereParclose') || 'acier',
-      wss: form.elements.wss ? form.elements.wss.checked : true,
       nbTraverses: f.get('nbTraverses') || '0',
       traverse1: f.get('traverse1') || '', traverse2: f.get('traverse2') || '', traverse3: f.get('traverse3') || '',
       coteTraverse1: f.get('coteTraverse1') || '', coteTraverse2: f.get('coteTraverse2') || '', coteTraverse3: f.get('coteTraverse3') || '',
@@ -366,14 +365,16 @@
     if (r.fermeture && r.fermeture.lignes.length) {
       var note = r.fermeture.unico ? r.fermeture.serrure + ' – dossier Forster Pro'
         : r.fermeture.serrure + (r.fermeture.cremone ? ' + ' + r.fermeture.cremone : ' – sans crémone');
-      var groupes = ['Serrure', 'Crémone', 'Pièces de paumelle', 'Verrouillage des vantaux', 'Pièces WSS (option)'];
+      var groupes = ['Serrure', 'Crémone', 'Kit serrure WSS', 'Kit crémone WSS', 'Pièces de paumelle', 'Verrouillage des vantaux'];
       var corps = '';
       groupes.forEach(function (g) {
         var rows = r.fermeture.lignes.filter(function (l) { return l.groupe === g; });
         if (!rows.length) return;
         corps += '<tr class="sous-titre"><td colspan="4">' + g +
           (g === 'Pièces de paumelle' ? ' (× ' + r.fermeture.paires + ' : paire' + (r.fermeture.paires > 1 ? 's' : '') + ' de vantaux repliés)' : '') +
-          (g === 'Verrouillage des vantaux' ? ' (P = ' + r.fermeture.paires + ' paire' + (r.fermeture.paires > 1 ? 's' : '') + ' de vantaux)' : '') + '</td></tr>';
+          (g === 'Verrouillage des vantaux' ? ' (P = ' + r.fermeture.paires + ' paire' + (r.fermeture.paires > 1 ? 's' : '') + ' de vantaux)' : '') +
+          (g === 'Kit serrure WSS' && r.fermeture.wss ? ' (× ' + r.fermeture.wss.kitsSerrure + ' : porte paire, 1 par côté – Din ' + r.fermeture.wss.dinPrincipaux.map(function (d) { return d === 'L' ? 'G' : 'D'; }).join(' / ') + ' du vantail principal)' : '') +
+          (g === 'Kit crémone WSS' && r.fermeture.wss ? ' (× ' + r.fermeture.wss.kitsCremone + ' : floor(k/2) + floor(m/2)' + (r.fermeture.wss.paire && r.entree.gamme !== 'unico' ? ', sans FFR.087F ni 987.081' : '') + ')' : '') + '</td></tr>';
         rows.forEach(function (a) {
           corps += '<tr><td class="ref">' + esc(a.ref) + '</td><td>' + esc(a.designation) +
             (a.aConfirmer ? ' <span class="a-confirmer">' + esc(a.aConfirmer) + '</span>' : '') +
@@ -595,7 +596,6 @@
     if (g0 !== gammeAffichee || !data) majGamme(g0);
     var v = lireFormulaire();
     if (v.gamme === 'unico') {
-      document.getElementById('choixWss').hidden = !(data.fermeture.wss && data.fermeture.wss.corps.indexOf(v.corps) >= 0);
       var fu = data.fermeture.ferrures[data.fermeture.ferrureParCorps[v.corps]];
       document.getElementById('aideFerrureUnico').textContent = (fu ? fu.libelle + '. ' : '') +
         'Ferrure du dossier Forster Pro, imposée par l\'épaisseur des profils (pas de choix serrure / crémone en Unico).';
@@ -606,6 +606,10 @@
     var tr = majTraverses(v);
     v.nbTraverses = form.elements.nbTraverses.value;
     [1, 2, 3].forEach(function (i) { v['traverse' + i] = form.elements['traverse' + i].value; });
+    // Porte paire (Presto) : serrure 1 / 3 points remplacée par les kits serrure WSS
+    var paire = Calcul.portePaire(v.gauche, v.droite) && v.gauche + v.droite > 0;
+    document.getElementById('blocSerrure').classList.toggle('inactif', paire);
+    document.getElementById('aideSerrurePaire').hidden = !paire;
     var cremoneUtile = Calcul.avecCremone(v.gauche, v.droite);
     document.getElementById('blocCremone').classList.toggle('inactif', !cremoneUtile);
     Array.prototype.forEach.call(form.elements.cremone, function (r) { r.disabled = !cremoneUtile; });
@@ -656,7 +660,7 @@
 
   Promise.all([charger('data/presto.json'), charger('data/fmf150.json'), charger('data/fmf100.json'), charger('data/fermeture-presto.json'),
     charger('data/unico.json'), charger('data/fmf-unico.json'), charger('data/fermeture-unico.json'),
-    charger('data/coupes.json').catch(function () { return null; })])
+    charger('data/coupes.json').catch(function () { return null; }), charger('data/wss.json')])
     .then(function (res) {
       donnees.presto = res[0];
       donnees.presto.quincailleries = { fmf150: res[1], fmf100: res[2] };
@@ -665,6 +669,8 @@
       donnees.unico.quincailleries = { fmf150: res[5] };
       donnees.unico.fermeture = res[6];
       coupesForster = res[7];
+      donnees.presto.fermeture.wss = res[8];
+      donnees.unico.fermeture.kitsWSS = res[8];
       var memo = lireStockage();
       data = donnees[(memo && memo.gamme) || 'presto'] || donnees.presto;
       if (memo && memo.gamme) { remplirFormulaire({ gamme: memo.gamme }); majGamme(memo.gamme); }

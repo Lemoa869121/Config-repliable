@@ -313,12 +313,7 @@ Pv = périmètre de chaque vantail 2 (Lv + Hv) ; Pg = périmètre de chaque verr
 - Unico 30 : 987499 × 1, 907327 × 2, 907337 × 2, 987009 × 1 ; 987071 × (4 + 2P) (à confirmer : n + 3 donne les mêmes valeurs
   sur le dossier) ; XA00001, XA00003, XA00004 × P ; XA00002, XA00005 × 2P (références provisoires du dossier).
 - Pas de choix serrure / crémone en Unico.
-- **Pièces WSS Unico 50 et 50+30** (option cochée par défaut ; Forster « Le repliable » p. 15 / 17, 02/12/2026) :
-  WSS 02.242.1225.112 (F19.3987.41) : ext. ceil(k/2) + ceil(m/2), int. ceil(n/2) ;
-  WSS 07.344.0000.426 (F19.3985.41) : ext. floor(n/2), int. floor(k/2) + floor(m/2) ;
-  intérieur : verrou WSS 01.333.2000 (Din L, si un seul vantail à droite) ou 01.332.2000 (Din R), sauf si k et m sont pairs.
-  Formules vérifiées sur les 24 lignes des tableaux (2+0 à 6+0) ; au-delà : « à confirmer ». Non repris : 02.820.11.20.010
-  (variante en italique), « Standard Schloss » et 987454 (déjà dans la ferrure). Unico 30 : pièces WSS du dossier (XA00001 à XA00005).
+- Kits WSS (serrure sur porte paire, crémone sur toutes les portes) : voir §8 quater ; remplacent les pièces WSS « Le repliable ».
 
 ### 13.5 Quincaillerie FMF 150 en Unico
 
@@ -326,6 +321,24 @@ Rail 10500A/600 et bandeau GJ10530P : L ; profil bas GH10430R, joint GH10430DC, 
 en morceaux égaux de 6000 mm maximum. Supports GJ10530B et GJ10530BP : ceil((L − 50) / 500) + 1 chacun (le dossier n'est
 compatible qu'avec un retrait entre 10 et 90 mm) ; embouts GJ10530EN : 2 ; montures et paumelles : règles du §8.
 Pas d'aimants, pênes bas, gabarit, emballage ni notice (absents du dossier). FMF 100 non prévu en Unico.
+
+## 8 quater. Kits WSS – Presto et Unico (consignes Forster du 02/12/2026, `data/wss.json`)
+
+- Porte **paire** : nombre pair de vantaux des deux côtés (2+0, 4+0, 2+2, 2+4…). Sinon porte **impaire** (1+2, 3+2, 5+5…).
+- **Kits crémone WSS** = floor(k/2) + floor(m/2) (1+2 → 1 ; 3+2 → 2 ; 5+5 → 4 ; 2+0 → 1 ; 4+0 → 2 ; 2+4 → 3 ; 6+0 → 3).
+  Contenu par kit : F19.3985.41 (FFR.065F) × 1, F19.3986.41 (066F) × 2, F19.3987.41 (067F) × 1, F19.3983.41 (068F) × 2,
+  F19.3989.41 (069F) × 1, FFR.087F.ND.A (cache de têtière L202, sans code F19) × 1, 987081 (paquet de 10) × 1.
+  Remplace les « pièces de paumelle » Presto (mêmes F19.39xx × paires) et les références provisoires XA00001 à XA00005 de l'Unico 30.
+- **Porte impaire** : serrure de la gamme (Presto 1 ou 3 points, crémone Presto si impair des deux côtés ; Unico : ferrure du dossier)
+  + kits crémone.
+- **Porte paire** : 1 **kit serrure WSS** par côté équipé, à la place de la serrure de la gamme : F19.3979.41 (FFR.051F, Din L) ou
+  F19.3980.41 (FFR.052F, Din R) selon le Din du vantail principal du côté (à la rencontre, ou au jambage en n + 0), F19.3981.41 (053F),
+  F19.3982.41 (054F), F19.3983.41 (055F), F19.3984.41 (056F), FFR.057F.ND.A (cache de têtière L266, sans code F19) ; + kits crémone.
+- **Presto porte paire** : kit serrure sans FFR.057F, kits crémone sans FFR.087F ni 987.081. **Unico** : kits complets.
+- F19.3983.41 : commun au kit serrure (FFR.055F) et au kit crémone (FFR.068F) → quantités additionnées. F19.3982.41 (054F) et
+  F19.3987.41 (067F) restent deux articles distincts. Articles sans code F19 : référence FFR et quantité.
+- Unico : la ligne 987081 du dossier (2 × P plaques) est remplacée par le 987.081 des kits crémone (à confirmer).
+- Les pièces WSS « Le repliable » (option ajoutée le 02/12/2026 à 15 h) sont remplacées par ces kits.
 
 ## 9. Limites
 
