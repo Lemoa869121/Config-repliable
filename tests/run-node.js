@@ -270,6 +270,21 @@ var echecsTrait = 0;
   var obtenu = r.vantaux.map(function (v) { var o = Calcul.traitOuverture(v.cote, v.din); return (o.plein ? 'P' : 'p') + (o.pointe === 'd' ? '>' : '<'); }).join(' ');
   if (obtenu !== t[3]) { echecsTrait++; console.log('✗ dessin ' + t[0] + ' ' + t[1] + '+' + t[2] + ' : ' + obtenu + ' au lieu de ' + t[3]); }
 });
+// Export Excel : longueurs de plus de 6 m → barres de 6000 + reste (consigne Forster du 02/12/2026)
+(function () {
+  var ko = [];
+  function lg(l) { return ExportExcel.decouperBarres([{ article: 'X', longueur: l, quantite: 1 }]).map(function (x) { return x.quantite + 'x' + x.longueur; }).join(' + '); }
+  [[15990, '2x6000 + 1x3990'], [24170, '4x6000 + 1x170'], [12000, '2x6000'], [6000, '1x6000'], [5999, '1x5999'], [6000.5, '1x6000 + 1x0.5']].forEach(function (t) {
+    if (lg(t[0]) !== t[1]) ko.push(t[0] + ' → ' + lg(t[0]) + ' au lieu de ' + t[1]);
+  });
+  // Joint de battue 48,08 m de l'objet XG61202A → 8 × 6000 + 80
+  var rx = Calcul.calculer({ corps: '50', sens: 'int', gauche: 4, droite: 0, largeur: 2830, hauteur: 2720, remplissage: '9' }, data);
+  var jb = ExportExcel.lignesImport(rx).filter(function (l) { return l.article === '905306'; }).map(function (x) { return x.quantite + 'x' + x.longueur; }).join(' + ');
+  if (jb !== '8x6000 + 1x80') ko.push('905306 : ' + jb);
+  if (ExportExcel.lignesImport(rx).some(function (l) { return l.longueur > 6000; })) ko.push('ligne > 6000 restante');
+  if (ko.length) { echecsTrait++; console.log('✗ export barres 6 m : ' + ko.join(' ; ')); }
+  else console.log('Export Excel : longueurs > 6 m en barres de 6000 + reste (7 contrôles OK)');
+})();
 console.log('Dessin des ouvertures : ' + (echecsTrait ? echecsTrait + ' écart(s)' : '4 plans Forster conformes (plein / pointillé, sens de la pointe)'));
 
 // ---------- Unico : 22 positions du dossier Forster Pro du 19/11/2026 ----------

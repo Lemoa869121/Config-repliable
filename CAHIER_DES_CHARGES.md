@@ -327,6 +327,11 @@ La quincaillerie est exportée comme les accessoires à la pièce (Lenght = 0). 
 
 Les remplissages (pas de référence article) ne sont pas exportés.
 
+**Longueurs de plus de 6 m (02/12/2026, Presto et Unico)** : toute ligne de plus de 6000 mm (joints au mètre surtout) est exportée
+en deux lignes : une ligne de 6000 mm avec le nombre de barres entières, une ligne avec la longueur restante (quantité 1).
+Ex. 15,99 m → 2 × 6000 + 1 × 3990 ; 24,17 m → 4 × 6000 + 1 × 170 ; 12 m → 2 × 6000. Forster Pro fait l'optimisation.
+L'écran et l'export CSV ne changent pas.
+
 ## 11. Écarts connus avec la liste de débit de référence
 
 - A 8+1 (Din, T/Z), I 6+1 (Din) : non conformes aux règles retenues.

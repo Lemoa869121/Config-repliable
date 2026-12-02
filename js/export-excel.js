@@ -57,7 +57,31 @@
         lignes.push({ article: x.ref, longueur: 0, quantite: x.qte, formule: 'Fixed Length', emplacement: 'Free' });
       }
     });
-    return lignes;
+    return decouperBarres(lignes);
+  }
+
+  /* Longueurs de plus de 6 m (Presto et Unico, consigne Forster du 02/12/2026) : deux lignes,
+   * une ligne de barres de 6000 mm et une ligne avec la longueur restante ; Forster Pro optimise.
+   * Ex. 15,99 m → 2 × 6000 + 1 × 3990 ; 24,17 m → 4 × 6000 + 1 × 170 ; 12 m → 2 × 6000. */
+  var BARRE = 6000;
+  function decouperBarres(lignes) {
+    var sortie = [];
+    lignes.forEach(function (l) {
+      if (!(l.longueur > BARRE)) { sortie.push(l); return; }
+      var lg = Math.round(l.longueur * 10) / 10;
+      var nb = Math.floor(lg / BARRE + 1e-9), reste = Math.round((lg - nb * BARRE) * 10) / 10;
+      var barres = {}, k;
+      for (k in l) barres[k] = l[k];
+      barres.longueur = BARRE; barres.quantite = nb * l.quantite;
+      sortie.push(barres);
+      if (reste > 0) {
+        var fin = {};
+        for (k in l) fin[k] = l[k];
+        fin.longueur = reste;
+        sortie.push(fin);
+      }
+    });
+    return sortie;
   }
 
   /* ---------- XML ---------- */
@@ -155,7 +179,7 @@
     return zip(parties);
   }
 
-  var api = { lignesImport: lignesImport, classeur: classeur, angles: angles };
+  var api = { lignesImport: lignesImport, decouperBarres: decouperBarres, classeur: classeur, angles: angles };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else racine.ExportExcel = api;
 })(typeof window !== 'undefined' ? window : this);
