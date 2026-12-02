@@ -1,12 +1,12 @@
 /* Service worker de Config Repliable : rend l'application installable et l'ouvre même hors connexion.
    Stratégie « réseau d'abord » : en ligne, toujours la dernière version publiée (données comprises) ;
    hors ligne, la dernière copie gardée. Incrémenter CACHE si la liste des fichiers change. */
-const CACHE = 'config-repliable-v1';
+const CACHE = 'config-repliable-v2';
 const FICHIERS = [
   './', 'index.html', 'manifest.webmanifest', 'css/style.css',
   'js/calcul.js', 'js/modele-import-excel.js', 'js/export-excel.js', 'js/app.js', 'js/pwa.js',
   'data/presto.json', 'data/fmf150.json', 'data/fmf100.json', 'data/fermeture-presto.json',
-  'data/unico.json', 'data/fmf-unico.json', 'data/fermeture-unico.json',
+  'data/unico.json', 'data/fmf-unico.json', 'data/fermeture-unico.json', 'data/coupes.json',
   'assets/logo-forster.svg', 'assets/logo-forster-blanc.svg',
   'assets/fonts/Faktum-Regular.woff', 'assets/fonts/Faktum-Medium.woff', 'assets/fonts/Faktum-SemiBold.woff',
   'icones/icone.svg', 'icones/icone-192.png', 'icones/icone-512.png', 'icones/icone-masquable-512.png', 'icones/apple-touch-icon.png'

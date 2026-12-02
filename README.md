@@ -47,6 +47,7 @@ Un double-clic sur `index.html` ne fonctionne pas : le navigateur bloque la lect
 | `index.html` | Application |
 | `manifest.webmanifest`, `sw.js`, `js/pwa.js`, `icones/` | Application installable (id `/Config-repliable/`, cache `config-repliable-v1` à incrémenter si la liste des fichiers change) |
 | `.github/workflows/pages.yml` | Publication GitHub Pages après les tests |
+| `data/coupes.json`, `outils/coupes/` | Contours des profils pour les coupes A-A / C-C, extraits des plans Forster (voir `outils/coupes/LISEZMOI.md`) |
 | `css/style.css` | Charte graphique Forster (Faktum, couleurs, logo) |
 | `js/calcul.js` | Moteur de calcul (fonctions pures, aussi utilisable sous Node) |
 | `js/app.js` | Formulaire, schéma, tableaux, impression, copie, export CSV |

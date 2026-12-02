@@ -107,6 +107,14 @@ select:focus { outline: 2px solid var(--fo-blue2); outline-offset: -1px; }
 
 .schema { border: 1px solid var(--fo-grey); border-top: 0; padding: 12px; overflow-x: auto; }
 .schema svg { display: block; max-width: 100%; height: auto; margin: 0 auto; }
+.coupes { display: flex; flex-direction: column; gap: 18px; border: 1px solid var(--fo-grey); border-top: 0; padding: 12px; }
+.coupes figure { margin: 0; }
+.coupes figure.large { overflow-x: auto; }
+.coupes figcaption .note { font-weight: 400; color: var(--fo-ink-70); font-size: 12px; }
+.coupes figcaption { font-size: 13px; font-weight: 500; color: var(--fo-blue); margin-bottom: 6px; }
+.coupes svg { display: block; }
+.coupes svg.coupe-h { max-width: none; height: auto; }
+.note-coupes { font-size: 13px; color: var(--fo-ink-70); padding: 12px; margin: 0; }
 
 table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
 th, td { text-align: left; padding: 6px 10px; border-bottom: 1px solid var(--fo-grey); vertical-align: top; }
@@ -133,6 +141,8 @@ tr.sous-titre td { background: #f4f6f9; font-weight: 500; color: var(--fo-blue);
   .mise-en-page { display: block; }
   .resultat { padding: 0; }
   .entete .installer { display: none; }
+  .coupes figure.large { overflow: visible; } .coupes svg.coupe-h { width: 100%; }
+  .section-coupes { break-inside: avoid; }
   .entete, .bandeau, th, tr.sous-titre td { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
   th, td { padding: 3px 6px; }
 }

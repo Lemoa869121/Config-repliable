@@ -9,6 +9,7 @@
   var data = null;            // données de la gamme choisie
   var donnees = {};           // { presto, unico }
   var gammeAffichee = 'presto';
+  var coupesForster = null;    // contours exacts des profils (data/coupes.json)
   var dernier = null;
 
   /* ---------- Outils ---------- */
@@ -166,6 +167,109 @@
     return s.join('');
   }
 
+  /* ---------- Coupes verticale (A-A) et horizontale (C-C) ----------
+   * Contours exacts repris des plans Forster (data/coupes.json) : chaque « nœud » est un morceau de coupe
+   * entre deux coupures du verre, comme sur les plans (verre interrompu, hors échelle en longueur).
+   * Extérieur : nœuds tels que dessinés ; intérieur : coupe retournée (T ↔ Z), comme les listes Forster.
+   * Coupe horizontale : mur (dormant + montant T), jonctions T|Z ou Z|T, jambage 32851 + tube ; côté droit = miroir. */
+  function cleCoupes(r) {
+    var e = r.entree;
+    if (e.corps !== '50') return null;
+    return e.gamme === 'unico' ? 'unico-50' : 'presto-50';
+  }
+  function inverse(l) { return l === 'T' ? 'Z' : 'T'; }
+
+  function coupeHorizontale(r, jeu) {
+    var e = r.entree, n = r.vantaux.length, int = e.sens === 'int', h = jeu.horizontale;
+    if (!h) return null;
+    var seq = [];   // { noeud, miroir, label }
+    function jonction(a, b) {
+      var cle = int ? 'jonction-' + inverse(a) + inverse(b) : 'jonction-' + a + b;
+      return h[cle] ? { noeud: h[cle] } : null;
+    }
+    seq.push(r.jambage && r.jambage.cote === 'g' ? { noeud: h.jambage, miroir: true } : { noeud: h['mur-T'] });
+    for (var i = 0; i < n - 1; i++) {
+      var j = jonction(r.vantaux[i].montantDroit, r.vantaux[i + 1].montantGauche);
+      if (!j) return null;
+      seq.push(j);
+    }
+    seq.push(r.jambage && r.jambage.cote === 'd' ? { noeud: h.jambage } : { noeud: h['mur-T'], miroir: true });
+    var total = seq.reduce(function (t, x) { return t + x.noeud.longueur; }, 0);
+    // Profondeur des profils : v de −47 à +17 mm autour du verre (retournée en intérieur)
+    var haut = int ? 32 : 62, bas = int ? 62 : 32, marge = 4;
+    var s = ['<svg class="coupe-h" viewBox="' + (-marge) + ' ' + (-haut) + ' ' + (total + 2 * marge) + ' ' + (haut + bas + 14) + '" width="' + Math.round((total + 2 * marge) * 1.1) + '" xmlns="http://www.w3.org/2000/svg" font-family="Faktum, sans-serif">'];
+    var off = 0;
+    seq.forEach(function (x, k) {
+      var L = x.noeud.longueur, t = 'translate(' + off + ' 0)' + (x.miroir ? ' translate(' + L + ' 0) scale(-1 1)' : '') + (int ? ' scale(1 -1)' : '');
+      s.push('<path transform="' + t + '" d="' + x.noeud.d + '" fill="none" stroke="#051939" stroke-width="0.18" stroke-linejoin="round"/>');
+      off += L;
+      if (k < seq.length - 1) {
+        // Coupure du verre = milieu du vantail k + 1
+        var v = r.vantaux[k], verre = r.verres.length ? Math.floor(r.cotes.Lv) : 0;
+        var lv = r.pieces.filter(function (p) { return p.vantail === v.numero && p.element.indexOf('Traverse haute') === 0; })[0];
+        s.push('<text x="' + off + '" y="' + (-haut + 8) + '" font-size="7" fill="#003C75" text-anchor="middle" font-weight="500">1.' + v.numero + '</text>');
+        s.push('<text x="' + off + '" y="' + (-haut + 15) + '" font-size="5.5" fill="#051939" text-anchor="middle">axe ' + nf(r.cotes.axes[k], 1) + '</text>');
+        var vr = r.verres.filter(function (g) { return true; });
+        var larg = Math.floor((lv ? lv.longueur : r.cotes.Lv) - (data.corps[e.corps].cotes.verre || 0) + (data.arrondiVerre === 'inferieur' ? 1e-6 : 0.5));
+        s.push('<text x="' + off + '" y="' + (bas - 4) + '" font-size="5.5" fill="#051939" text-anchor="middle">verre ' + nf(larg) + '</text>');
+      }
+    });
+    s.push('<text x="' + (total / 2) + '" y="' + (bas + 9) + '" font-size="6" fill="#051939" text-anchor="middle">largeur ' + nf(e.largeur) + ' mm – ' + (int ? 'ouverture intérieure' : 'ouverture extérieure') + '</text>');
+    s.push('</svg>');
+    return s.join('');
+  }
+
+  function coupeVerticale(r, jeu) {
+    var e = r.entree, int = e.sens === 'int', v = jeu.verticale;
+    if (!v) return null;
+    var seq = [{ noeud: v.haut }];
+    var trav = (r.champs && r.champs.traverses) || [];
+    for (var i = trav.length - 1; i >= 0; i--) {
+      var nd = v['traverse-' + trav[i].ref];
+      if (!nd) return null;
+      seq.push({ noeud: nd });
+    }
+    seq.push({ noeud: v.bas });
+    var total = seq.reduce(function (t, x) { return t + x.noeud.longueur; }, 0);
+    // Profondeur : v de −23 à +57 mm (retournée en intérieur) ; textes à droite
+    var g = int ? 70 : 36, d = int ? 70 : 100;
+    var s = ['<svg class="coupe-v" viewBox="' + (-g) + ' -4 ' + (g + d) + ' ' + (total + 8) + '" height="' + Math.round((total + 8) * 0.85) + '" xmlns="http://www.w3.org/2000/svg" font-family="Faktum, sans-serif">'];
+    // Hauteurs des champs de haut en bas
+    var verres = (r.champs && r.champs.verres && r.champs.verres.length > 1 ? r.champs.verres.slice() : [r.verres[0].hauteur]).reverse();
+    var parcl = (r.champs && r.champs.parcloses ? r.champs.parcloses.slice() : []).reverse();
+    var off = 0;
+    seq.forEach(function (x, k) {
+      var L = x.noeud.longueur;
+      // (u, v) → (x = v, y = u) ; intérieur : profondeur retournée
+      var t = 'translate(0 ' + off + ') matrix(0 1 ' + (int ? -1 : 1) + ' 0 0 0)';
+      t = int ? 'translate(0 ' + off + ') matrix(0 1 1 0 0 0) scale(1 -1)' : 'translate(0 ' + off + ') matrix(0 1 1 0 0 0)';
+      s.push('<path transform="' + t + '" d="' + x.noeud.d + '" fill="none" stroke="#051939" stroke-width="0.18" stroke-linejoin="round"/>');
+      off += L;
+      if (k < seq.length - 1) {
+        s.push('<text x="' + (d - 2) + '" y="' + (off - 2) + '" font-size="7" fill="#051939" text-anchor="end">verre ' + nf(verres[k] || 0) + '</text>');
+        if (parcl[k]) s.push('<text x="' + (d - 2) + '" y="' + (off + 7) + '" font-size="5.5" fill="#0F4196" text-anchor="end">parclose ' + nf(parcl[k], 1) + '</text>');
+      }
+    });
+    s.push('<text x="' + (-g + 2) + '" y="' + (total / 2) + '" font-size="7" fill="#051939" transform="rotate(-90 ' + (-g + 2) + ' ' + (total / 2) + ')" text-anchor="middle" dy="3">hauteur ' + nf(e.hauteur) + ' – vantail ' + nf(r.cotes.Hv, r.cotes.Hv % 1 ? 1 : 0) + '</text>');
+    s.push('</svg>');
+    return s.join('');
+  }
+
+  function sectionCoupes(r) {
+    var cle = cleCoupes(r), jeu = cle && coupesForster && coupesForster[cle];
+    var corps = '';
+    if (!jeu) {
+      corps = '<p class="note-coupes">Coupes disponibles en Presto corps 50 et Unico 50 (verticale). Pour les autres épaisseurs, il faut un plan Forster avec les coupes.</p>';
+    } else {
+      var cv = coupeVerticale(r, jeu), ch = coupeHorizontale(r, jeu);
+      corps = '<div class="coupes">' +
+        '<figure class="large"><figcaption>Coupe horizontale C-C <span class="note">vue de dessus, de gauche à droite comme le schéma</span></figcaption>' + (ch || '<p class="note-coupes">' + (e_unico(r) ? 'Coupe horizontale Unico : plan Forster d\'une porte repliable Unico nécessaire (jonction 533752 / 533753).' : 'Coupe horizontale non disponible pour cette répartition.') + '</p>') + '</figure>' +
+        '<figure><figcaption>Coupe verticale A-A</figcaption>' + (cv || '<p class="note-coupes">Traverse sans coupe Forster.</p>') + '</figure></div>';
+    }
+    return '<section class="section section-coupes"><div class="bandeau">Coupes <span class="note">contours des profils repris des plans Forster ; longueurs hors échelle (verre interrompu)</span></div>' + corps + '</section>';
+  }
+  function e_unico(r) { return r.entree.gamme === 'unico'; }
+
   function coteVerticale(x, y1, y2, texte, fs, u) {
     var t = 0.12 * u, ym = (y1 + y2) / 2;
     return '<g stroke="#051939" stroke-width="' + t + '">' +
@@ -203,6 +307,7 @@
       '</div>');
 
     html.push('<section class="section"><div class="bandeau">Schéma <span class="note">vue de l\'extérieur – vantaux 1.1, 1.2… de gauche à droite ; ouverture en trait plein ou pointillé comme les plans Forster ; S : vantail semi-fixe ; ▮ : poignée (vantail principal) ; T / Z : profil des montants et de la traverse haute ; J : montant de jambage 32851 ; ⁵⁰ : profil serrure en 50</span></div><div class="schema">' + schema(r) + '</div></section>');
+    html.push(sectionCoupes(r));
 
     // Débit
     var lignes = '';
@@ -523,7 +628,8 @@
   }
 
   Promise.all([charger('data/presto.json'), charger('data/fmf150.json'), charger('data/fmf100.json'), charger('data/fermeture-presto.json'),
-    charger('data/unico.json'), charger('data/fmf-unico.json'), charger('data/fermeture-unico.json')])
+    charger('data/unico.json'), charger('data/fmf-unico.json'), charger('data/fermeture-unico.json'),
+    charger('data/coupes.json').catch(function () { return null; })])
     .then(function (res) {
       donnees.presto = res[0];
       donnees.presto.quincailleries = { fmf150: res[1], fmf100: res[2] };
@@ -531,6 +637,7 @@
       donnees.unico = res[4];
       donnees.unico.quincailleries = { fmf150: res[5] };
       donnees.unico.fermeture = res[6];
+      coupesForster = res[7];
       var memo = lireStockage();
       data = donnees[(memo && memo.gamme) || 'presto'] || donnees.presto;
       if (memo && memo.gamme) { remplirFormulaire({ gamme: memo.gamme }); majGamme(memo.gamme); }

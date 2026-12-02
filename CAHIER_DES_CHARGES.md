@@ -142,6 +142,18 @@ Comme les plans Forster (positions A / I 3+1 et 3+2 de la liste Presto, objet XG
 - pointe du V vers le centre : à droite pour les vantaux repliés à gauche, à gauche pour ceux repliés à droite ;
 - trait plein si le Din est du côté du repli (Din G pour un vantail replié à gauche, Din D pour un vantail replié à droite), pointillé sinon.
 
+## 5 septies. Coupes verticale (A-A) et horizontale (C-C) (02/12/2026)
+
+Affichées sous le schéma et imprimées. Contours exacts des profils repris des plans Forster Pro (`data/coupes.json`,
+extraction : `outils/coupes/`), longueurs hors échelle (verre interrompu, comme les plans Forster).
+- Coupe horizontale (Presto corps 50) : mur (dormant 32800 + montant T), une jonction T|Z ou Z|T par paire de vantaux voisins,
+  jambage 32851 + tube pour n + 0 pair ; côté droit en miroir ; intérieur = coupe retournée avec T ↔ Z (comme les listes Forster).
+  Textes : numéro de vantail, cote d'axe, largeur de verre.
+- Coupe verticale (Presto corps 50, Unico 50) : dormant haut + traverse haute, traverses (32852, 02535 ; 531752, 531732), traverse basse ;
+  textes : hauteur de verre et de parclose de chaque champ.
+- Sources : XG61202A Pos 002 (Presto 50) et UP Pos 001 / 002 (Unico 50, porte battante : même profils de traverse et de bas).
+- Non disponibles (plans à fournir) : Presto corps 20 et 20/50, Unico 30 et 50+30, coupe horizontale Unico.
+
 ## 6. Répartition des vantaux
 
 k = vantaux repliés à gauche, m = à droite. « 3 » seul = 3 à gauche, 0 à droite.

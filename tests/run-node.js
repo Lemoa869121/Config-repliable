@@ -286,6 +286,19 @@ var echecsTrait = 0;
   if (ko.length) { echecsTrait++; console.log('✗ export barres 6 m : ' + ko.join(' ; ')); }
   else console.log('Export Excel : longueurs > 6 m en barres de 6000 + reste (8 contrôles OK, joints au mètre inchangés)');
 })();
+// Coupes : contours Forster disponibles pour toutes les traverses proposées (data/coupes.json)
+(function () {
+  var cp = JSON.parse(fs.readFileSync(path.join(racine, 'data', 'coupes.json'), 'utf8')), ko = [];
+  var u = JSON.parse(fs.readFileSync(path.join(racine, 'data', 'unico.json'), 'utf8'));
+  ['mur-T', 'jonction-TZ', 'jonction-ZT', 'jambage'].forEach(function (k) { if (!cp['presto-50'].horizontale[k]) ko.push('presto-50 ' + k); });
+  Object.keys(data.corps['50'].traverses).forEach(function (t) { if (!cp['presto-50'].verticale['traverse-' + t]) ko.push('presto-50 traverse ' + t); });
+  Object.keys(u.corps['50'].traverses).forEach(function (t) { if (!cp['unico-50'].verticale['traverse-' + t]) ko.push('unico-50 traverse ' + t); });
+  [cp['presto-50'].horizontale, cp['presto-50'].verticale, cp['unico-50'].verticale].forEach(function (g) {
+    Object.keys(g).forEach(function (k) { if (!(g[k].longueur > 50 && g[k].d.length > 1000)) ko.push('nœud vide ' + k); });
+  });
+  if (ko.length) { echecsTrait++; console.log('✗ coupes : ' + ko.join(' ; ')); }
+  else console.log('Coupes Forster : nœuds Presto 50 (horizontale + verticale) et Unico 50 (verticale) présents');
+})();
 console.log('Dessin des ouvertures : ' + (echecsTrait ? echecsTrait + ' écart(s)' : '4 plans Forster conformes (plein / pointillé, sens de la pointe)'));
 
 // ---------- Unico : 22 positions du dossier Forster Pro du 19/11/2026 ----------
