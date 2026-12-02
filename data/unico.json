@@ -35,7 +35,8 @@
         "parcloseVerticale": 175,
         "verre": 146,
         "verreHauteur": 150.5,
-        "deductionSeuil": 100
+        "deductionSeuil": 100,
+        "basVisible": 90
       },
       "joints": {
         "vitrageParVantail": 128,
@@ -96,7 +97,8 @@
         "parcloseVerticale": 155,
         "verre": 106,
         "verreHauteur": 130.5,
-        "deductionSeuil": 60
+        "deductionSeuil": 60,
+        "basVisible": 90
       },
       "joints": {
         "vitrageParVantail": 131,
@@ -157,7 +159,8 @@
         "parcloseVerticale": 155,
         "verre": 106,
         "verreHauteur": 130.5,
-        "deductionSeuil": 60
+        "deductionSeuil": 60,
+        "basVisible": 90
       },
       "joints": {
         "vitrageParVantail": 131,

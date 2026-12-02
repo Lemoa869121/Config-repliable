@@ -37,7 +37,8 @@
         "verre": 156,
         "jointBattueConstante": 80,
         "feuillureHauteur": 140,
-        "verreHauteur": 156
+        "verreHauteur": 156,
+        "basVisible": 90
       },
       "source": "Liste de débit Forster PRESTO repliables (2018, corrigée le 10/11/2026)",
       "jambage": {
@@ -104,7 +105,8 @@
         "feuillureHauteur": 85,
         "verre": 106,
         "verreHauteur": 101,
-        "jointBattueConstante": 80
+        "jointBattueConstante": 80,
+        "basVisible": 60
       }
     },
     "20-50": {
@@ -141,7 +143,8 @@
         "feuillureHauteur": 85,
         "verre": 106,
         "verreHauteur": 101,
-        "jointBattueConstante": 80
+        "jointBattueConstante": 80,
+        "basVisible": 60
       },
       "profilSerrure": {
         "T": {

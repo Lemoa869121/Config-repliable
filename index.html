@@ -92,9 +92,12 @@
           <label class="libelle-secondaire" data-traverse="1" hidden>Traverse 1 (en bas)<select name="traverse1"></select></label>
           <label class="libelle-secondaire" data-traverse="2" hidden>Traverse 2<select name="traverse2"></select></label>
           <label class="libelle-secondaire" data-traverse="3" hidden>Traverse 3<select name="traverse3"></select></label>
-          <label class="libelle-secondaire" id="champHauteurs" hidden>Hauteurs de verre des champs du bas (mm, facultatif)
-            <input type="text" name="hauteursChamps" placeholder="ex. 389 – vide : champs égaux">
-          </label>
+          <div id="champCotes" hidden>
+            <p class="libelle-secondaire">Cotes (mm, facultatives – vide : champs égaux)</p>
+            <label class="libelle-secondaire" data-cote="1">Sol → axe traverse 1<input type="number" name="coteTraverse1" min="0" step="0.5" placeholder="ex. 500"></label>
+            <label class="libelle-secondaire" data-cote="2" hidden>Entraxe traverse 1 → 2<input type="number" name="coteTraverse2" min="0" step="0.5"></label>
+            <label class="libelle-secondaire" data-cote="3" hidden>Entraxe traverse 2 → 3<input type="number" name="coteTraverse3" min="0" step="0.5"></label>
+          </div>
         </div>
         <p class="aide" id="aideTraverses">Même disposition sur tous les vantaux. Traverse à la largeur entre montants, 2 parcloses par champ en largeur.</p>
       </fieldset>

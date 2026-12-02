@@ -119,7 +119,12 @@ n + 0 impair (3+0, 5+0…) : dormant complet, comme la liste de débit. Corps 20
 Source : objet XG61202A Pos 002 (I 4+0, 2830 × 2720, traverses 32852 et 02535) et consigne Forster du 02/12/2026
 (« la traverse fait la largeur entre les profils ouvrants, les parcloses font 2 fois la longueur de la traverse, les joints aussi »).
 - Saisie : nombre de traverses par vantail (0 à 3, même disposition sur tous les vantaux), article de chaque traverse de bas en haut,
-  hauteurs de verre imposées pour les champs du bas (facultatif ; sinon champs égaux).
+  et cotes Forster (consigne du 02/12/2026) : **du sol à l'axe de la traverse 1, puis d'axe en axe** (entraxe 1 → 2, entraxe 2 → 3).
+  Cotes facultatives : les traverses sans cote donnent des champs égaux au-dessus de la dernière traverse cotée.
+- Bas du vantail au sol ; cadre bas visible jusqu'à la parclose (`cotes.basVisible`) : Presto 50 : 90 (XG61202A : axe 32852 à
+  500 = 90 + 365 + 45), Presto 20 et 20/50 : 60, Unico 50 : 90 (mesurés sur les coupes KDI-PRR / KDI-UNR), Unico 30 et 50+30 : 90
+  (à confirmer : la porte UP en Unico 30 donne 70 avec la traverse basse 531735). Cadre haut = déduction parclose verticale − cadre bas.
+- Affichage : chaîne de cotes sur le schéma (sol → axe, entraxes) et sur la coupe verticale ; cotes obtenues sous la saisie.
 - Traverse : longueur = traverse basse (Lv − 140 en corps 50), coupe 90° / 90°.
 - Parcloses : par champ, 2 horizontales (Lv − 140) + 2 verticales (hauteur du champ).
   Hauteur de parclose disponible = Hv − 180 − Σ vues (32852 : 90 mm ; 02535 : 60 mm, déduites de 365 + 90 + 987,5 + 60 + 987,5 = 2490).

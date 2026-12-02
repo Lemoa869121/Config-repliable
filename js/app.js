@@ -37,7 +37,7 @@
       matiereParclose: f.get('matiereParclose') || 'acier',
       nbTraverses: f.get('nbTraverses') || '0',
       traverse1: f.get('traverse1') || '', traverse2: f.get('traverse2') || '', traverse3: f.get('traverse3') || '',
-      hauteursChamps: (f.get('hauteursChamps') || '').trim(),
+      coteTraverse1: f.get('coteTraverse1') || '', coteTraverse2: f.get('coteTraverse2') || '', coteTraverse3: f.get('coteTraverse3') || '',
       parclosage: f.get('parclosage') || '',
       quincaillerie: f.get('quincaillerie') || 'aucune',
       fixation: f.get('fixation') || 'murale',
@@ -77,7 +77,9 @@
     var rail = e.quincaillerie && e.quincaillerie !== 'aucune' ? RAIL : 0;
     var u = Math.max(L, H + rail) / 100;     // unité de dessin
     var marge = 9 * u, fs = 2.4 * u;
-    var W = L + 2 * marge + 10 * u, Ht = H + rail + 2.6 * marge;
+    var avecCotesT = r.champs && r.champs.axes && r.champs.axes.length;
+    var W = L + 2 * marge + (avecCotesT ? 22 : 10) * u, Ht = H + rail + 2.6 * marge;
+    var axesDessin = [];   // ordonnées des axes de traverse dessinées (1er vantail)
     var oyRail = 1.3 * marge, oy = oyRail + rail;   // haut du rail, haut de la baie
     var bleu = '#003C75', bleu2 = '#0F4196', encre = '#051939';
     var semiFixe = vantailSemiFixe(r), princ = r.vantailPrincipal;
@@ -122,6 +124,7 @@
           yb -= r.champs.parcloses[it] * ech;
           var th = Math.max(t.vue * ech, 0.8 * u);
           s.push('<rect x="' + gx + '" y="' + (yb - th) + '" width="' + gw + '" height="' + th + '" fill="#fff" stroke="' + bleu + '" stroke-width="' + 0.12 * u + '"/>');
+          if (i === 0) axesDessin.push(yb - th / 2);
           yb -= t.vue * ech;
         });
       }
@@ -159,6 +162,15 @@
       s.push(ligneCote(x, oy + H + 4 * u, x + la, oy + H + 4 * u, nf(la, 1), fs * 0.85, u));
       x += la;
     });
+    // Cotes des traverses (Forster) : du sol à l'axe de la 1re, puis d'axe en axe
+    if (avecCotesT && axesDessin.length === r.champs.axes.length) {
+      var xt = marge + L + (rail ? 16 : 10) * u, yPrec = oy + H;
+      r.champs.axes.forEach(function (a, it) {
+        s.push(coteVerticale(xt, axesDessin[it], yPrec, nf(r.champs.entraxes[it], r.champs.entraxes[it] % 1 ? 1 : 0), fs * 0.75, u));
+        s.push('<line x1="' + (marge + L) + '" y1="' + axesDessin[it] + '" x2="' + (xt + u) + '" y2="' + axesDessin[it] + '" stroke="#051939" stroke-width="' + 0.08 * u + '" stroke-dasharray="' + 0.6 * u + ' ' + 0.4 * u + '"/>');
+        yPrec = axesDessin[it];
+      });
+    }
     // Sens de repli
     var k = e.gauche, m = e.droite;
     if (k) s.push('<text x="' + marge + '" y="' + (oy + H + 9 * u) + '" font-size="' + fs * 0.85 + '" fill="' + encre + '">◀ ' + k + ' replié' + (k > 1 ? 's' : '') + ' à gauche</text>');
@@ -242,9 +254,14 @@
     var s = ['<svg class="coupe-v" viewBox="' + (-g) + ' -4 ' + (g + d) + ' ' + (total + 8) + '" height="' + Math.round((total + 8) * 0.85) + '" xmlns="http://www.w3.org/2000/svg" font-family="Faktum, sans-serif">'];
     var verres = (r.champs && r.champs.verres && r.champs.verres.length > 1 ? r.champs.verres.slice() : [r.verres[0].hauteur]).reverse();
     var parcl = (r.champs && r.champs.parcloses ? r.champs.parcloses.slice() : []).reverse();
-    var off = 0;
+    var off = 0, ax = (r.champs && r.champs.axes) || [], ex = (r.champs && r.champs.entraxes) || [];
     seq.forEach(function (x, k) {
       s.push('<path transform="translate(0 ' + off + ') matrix(0 1 1 0 0 0)" d="' + x.noeud.d + '" fill="none" stroke="#051939" stroke-width="0.18" stroke-linejoin="round"/>');
+      if (k > 0 && k < seq.length - 1) {
+        var it = trav.length - k;   // indice de la traverse (de bas en haut)
+        var lib = it === 0 ? 'sol → axe ' + nf(ax[0], ax[0] % 1 ? 1 : 0) : 'entraxe ' + nf(ex[it], ex[it] % 1 ? 1 : 0);
+        s.push('<text x="' + (d - 2) + '" y="' + (off + x.noeud.longueur / 2 + 2) + '" font-size="6.5" fill="#003C75" text-anchor="end" font-weight="500">' + lib + '</text>');
+      }
       off += x.noeud.longueur;
       if (k < seq.length - 1) {
         s.push('<text x="' + (d - 2) + '" y="' + (off - 2) + '" font-size="7" fill="#051939" text-anchor="end">verre ' + nf(verres[k] || 0) + '</text>');
@@ -560,12 +577,13 @@
         s2.dataset.sig = sig;
       }
     });
-    document.getElementById('champHauteurs').hidden = !dispo || nb === 0;
+    document.getElementById('champCotes').hidden = !dispo || nb === 0;
+    [1, 2, 3].forEach(function (i) { document.querySelector('[data-cote="' + i + '"]').hidden = i > nb; });
     var liste = [];
     for (var i = 1; i <= (dispo ? nb : 0); i++) liste.push(form.elements['traverse' + i].value);
     return {
       traverses: liste,
-      hauteursChamps: String(v.hauteursChamps || '').split(/[;\s\/]+/).map(function (x) { return Number(x.replace(',', '.')); }).filter(function (x) { return x > 0; })
+      cotesTraverses: [1, 2, 3].slice(0, dispo ? nb : 0).map(function (i) { return Number(String(v['coteTraverse' + i] || '').replace(',', '.')) || 0; })
     };
   }
 
@@ -604,6 +622,12 @@
       return;
     }
     message.hidden = true;
+    var aideT = document.getElementById('aideTraverses');
+    if (r.champs && r.champs.axes && r.champs.axes.length) {
+      var f1 = function (x) { return nf(x, x % 1 ? 1 : 0); };
+      aideT.textContent = 'Cotes obtenues : sol → axe ' + f1(r.champs.axes[0]) +
+        r.champs.entraxes.slice(1).map(function (e, i) { return ' ; entraxe ' + (i + 1) + ' → ' + (i + 2) + ' : ' + f1(e); }).join('') + ' mm.';
+    }
     rendre(r);
   }
 

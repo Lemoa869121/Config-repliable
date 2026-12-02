@@ -426,42 +426,55 @@
     return { erreurs: erreurs, alertes: alertes };
   }
 
-  /* ---------- Traverses intermédiaires (Presto, objet XG61202A du 02/12/2026) ----------
-   * cfg.traverses : liste des articles de traverse, de bas en haut (mêmes sur tous les vantaux).
-   * cfg.hauteursChamps : hauteurs de verre imposées pour les champs du bas (facultatif) ; les champs
-   * restants se partagent également la hauteur.
-   * Hauteur de parclose disponible = Hv − déduction parclose verticale − Σ vues des traverses.
-   * Verre d'un champ = parclose du champ + (déduction parclose verticale − déduction verre en hauteur).
-   * Exemple 4+0, 2830 × 2720, 32852 (vue 90) + 02535 (vue 60), champ bas 389 :
-   * parcloses 365 / 987,5 / 987,5, verres 389 / 1012 / 1012 (comme Forster). */
+  /* ---------- Traverses intermédiaires (objets XG61202A et UP du 02/12/2026) ----------
+   * cfg.traverses : articles de traverse, de bas en haut (mêmes sur tous les vantaux).
+   * cfg.cotesTraverses : cotes Forster (consigne du 02/12/2026) – [sol → axe de la traverse 1, entraxe 1 → 2, entraxe 2 → 3] ;
+   * facultatives : les traverses sans cote se répartissent pour donner des champs égaux.
+   * Le bas du vantail est au sol ; vue du cadre bas jusqu'à la parclose = cotes.basVisible (Presto 50 : 90, mesuré
+   * sur XG61202A : axe 32852 à 500 = 90 + 365 + 45) ; vue du haut = déduction parclose verticale − basVisible.
+   * Parclose d'un champ = distance entre les vues ; verre = parclose + (déduction parclose − déduction verre). */
   function champsVitres(cfg, corps, Hv) {
     var c = corps.cotes, liste = (cfg.traverses || []).filter(Boolean);
     var types = corps.traverses || {};
     var vHd = c.verreHauteur || c.verre;
     var delta = c.parcloseVerticale - vHd;
-    var res = { traverses: [], parcloses: [], verres: [], erreurs: [] };
+    var bas = c.basVisible != null ? c.basVisible : c.parcloseVerticale / 2;
+    var haut = c.parcloseVerticale - bas;
+    var res = { traverses: [], parcloses: [], verres: [], axes: [], entraxes: [], erreurs: [], basVisible: bas };
     if (!liste.length) { res.parcloses = [Hv - c.parcloseVerticale]; res.verres = [Hv - vHd]; return res; }
-    var vues = 0;
     liste.forEach(function (ref) {
       var t = types[ref];
       if (!t) { res.erreurs.push('Traverse ' + ref + ' non disponible pour cette épaisseur de profils.'); return; }
-      res.traverses.push(t); vues += t.vue;
+      res.traverses.push(t);
     });
     if (res.erreurs.length) return res;
-    var nChamps = liste.length + 1, dispo = Hv - c.parcloseVerticale - vues;
-    var imposes = (cfg.hauteursChamps || []).filter(function (x) { return x > 0; });
-    if (imposes.length > liste.length) {
-      res.erreurs.push('Hauteurs de champs : ' + liste.length + ' valeur(s) au plus (le dernier champ prend le reste).');
+    var T = res.traverses, nb = T.length;
+    var cotes = (cfg.cotesTraverses || []).slice(0, nb).map(Number);
+    // nombre de cotes données : les premières non vides
+    var nDonnees = 0;
+    while (nDonnees < cotes.length && cotes[nDonnees] > 0) nDonnees++;
+    var axes = [], a = 0;
+    for (var i = 0; i < nDonnees; i++) { a += cotes[i]; axes.push(a); }
+    // Traverses sans cote : champs égaux entre la dernière traverse cotée (ou le cadre bas) et le cadre haut
+    var depart = nDonnees ? axes[nDonnees - 1] + T[nDonnees - 1].vue / 2 : bas;
+    var fin = Hv - haut;
+    var vuesRestantes = 0;
+    for (i = nDonnees; i < nb; i++) vuesRestantes += T[i].vue;
+    var champsLibres = nb - nDonnees + 1;
+    var part = (fin - depart - vuesRestantes) / champsLibres;
+    var y = depart;
+    for (i = nDonnees; i < nb; i++) { y += part; axes.push(y + T[i].vue / 2); y += T[i].vue; }
+    // Parcloses des champs, de bas en haut
+    var hp = [], bord = bas;
+    for (i = 0; i < nb; i++) { hp.push(axes[i] - T[i].vue / 2 - bord); bord = axes[i] + T[i].vue / 2; }
+    hp.push(fin - bord);
+    if (hp.some(function (x) { return !(x > 0); })) {
+      res.erreurs.push('Cotes des traverses impossibles : champs de ' + hp.map(function (x) { return arrondi(x, 1); }).join(' / ') +
+        ' mm (vantail de ' + arrondi(Hv, 1) + ' mm, cadre bas ' + bas + ' mm, cadre haut ' + haut + ' mm).');
       return res;
     }
-    var hp = imposes.map(function (g) { return g - delta; });
-    var reste = dispo - hp.reduce(function (a, b) { return a + b; }, 0);
-    var libres = nChamps - hp.length, partLibre = reste / libres;
-    if (hp.some(function (x) { return x <= 0; }) || !(partLibre > 0)) {
-      res.erreurs.push('Hauteurs de champs impossibles : il reste ' + arrondi(reste + libres * delta, 1) + ' mm de verre pour ' + libres + ' champ(s).');
-      return res;
-    }
-    for (var i = hp.length; i < nChamps; i++) hp.push(partLibre);
+    res.axes = axes.map(function (x) { return arrondi(x, 1); });
+    res.entraxes = res.axes.map(function (x, k) { return k ? arrondi(x - res.axes[k - 1], 1) : x; });
     res.parcloses = hp.map(function (x) { return arrondi(x, 1); });
     res.verres = hp.map(function (x) { return x + delta; });
     return res;
@@ -730,7 +743,7 @@
       vantailPrincipal: positionProfilSerrure(k, m),
       jambage: jb ? { cote: jb.cote, vantail: jb.vantail } : null,
       champs: { traverses: champs.traverses.map(function (t) { return { ref: t.ref, vue: t.vue }; }), parcloses: champs.parcloses,
-        verres: champs.verres.map(arr), deductionParcloseVerticale: c.parcloseVerticale },
+        verres: champs.verres.map(arr), axes: champs.axes, entraxes: champs.entraxes, deductionParcloseVerticale: c.parcloseVerticale },
       pieces: pieces,
       debit: debit,
       barres: barres,

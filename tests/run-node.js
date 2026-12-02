@@ -237,7 +237,7 @@ var echecsXG = 0;
   ctrl('export tube', lig && lig.emplacement === 'Right', JSON.stringify(lig));
   // Traverses (objet XG61202A Pos 002) : 32852 + 02535, champ bas 389 ; vantail côté tube à 707,5 (Forster le 02/12/2026)
   var rt = Calcul.calculer({ gamme: 'presto', corps: '50', sens: 'int', gauche: 4, droite: 0, largeur: 2830, hauteur: 2720,
-    remplissage: '9', traverses: ['32852', '02535'], hauteursChamps: [389] }, data);
+    remplissage: '9', traverses: ['32852', '02535'], cotesTraverses: [500] }, data);
   if (!rt.ok) ko.push('traverses : ' + rt.erreurs);
   else {
     var cpt = {}; rt.pieces.forEach(function (p) { if (p.famille === 'parclose' || p.element === 'Traverse intermédiaire') { var k2 = p.ref + '|' + p.longueur; cpt[k2] = (cpt[k2] || 0) + 1; } });
@@ -251,7 +251,11 @@ var echecsXG = 0;
     ctrl('boutons', At['906579'] === 162, At['906579']);
     ctrl('joint de battue inchangé', At['905306'] === 48.08, At['905306']);
   }
-  var rt2 = Calcul.calculer({ gamme: 'presto', corps: '50', sens: 'int', gauche: 4, droite: 0, largeur: 2830, hauteur: 2720, remplissage: '9', traverses: ['32852'], hauteursChamps: [3000] }, data);
+  // Cotes Forster (02/12/2026) : sol → axe 500, entraxe calculé 1062,5 ; ou cotes imposées 500 + 1062,5
+  if (rt.ok) ctrl('cotes sol → axe / entraxe', rt.champs.axes.join() === '500,1562.5' && rt.champs.entraxes.join() === '500,1062.5', rt.champs.axes + ' / ' + rt.champs.entraxes);
+  var rt4 = Calcul.calculer({ gamme: 'presto', corps: '50', sens: 'int', gauche: 4, droite: 0, largeur: 2830, hauteur: 2720, remplissage: '9', traverses: ['32852', '02535'], cotesTraverses: [500, 1062.5] }, data);
+  ctrl('cotes imposées 500 + 1062,5', rt4.ok && rt4.champs.parcloses.join() === '365,987.5,987.5', rt4.ok ? rt4.champs.parcloses : rt4.erreurs);
+  var rt2 = Calcul.calculer({ gamme: 'presto', corps: '50', sens: 'int', gauche: 4, droite: 0, largeur: 2830, hauteur: 2720, remplissage: '9', traverses: ['32852'], cotesTraverses: [3000] }, data);
   ctrl('hauteur de champ impossible refusée', !rt2.ok, '');
   var rt3 = Calcul.calculer({ gamme: 'presto', corps: '20', sens: 'int', gauche: 3, droite: 1, largeur: 3000, hauteur: 2200, remplissage: '9', traverses: ['32852'] }, data);
   ctrl('traverses corps 20 refusées (profils à fournir)', !rt3.ok, '');
