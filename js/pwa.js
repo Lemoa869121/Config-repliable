@@ -4,7 +4,16 @@
   'use strict';
   if ('serviceWorker' in navigator && location.protocol !== 'file:') {
     window.addEventListener('load', function () {
-      navigator.serviceWorker.register('sw.js').catch(function () { /* l'appli marche aussi sans */ });
+      navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then(function (reg) {
+        reg.update();   // vérifie à chaque ouverture s'il y a une nouvelle version
+      }).catch(function () { /* l'appli marche aussi sans */ });
+      // Nouvelle version installée : rechargement automatique une fois, pour ne pas garder l'ancienne page
+      var avaitControleur = !!navigator.serviceWorker.controller, recharge = false;
+      navigator.serviceWorker.addEventListener('controllerchange', function () {
+        if (!avaitControleur || recharge) return;
+        recharge = true;
+        location.reload();
+      });
     });
   }
   var invite = null;

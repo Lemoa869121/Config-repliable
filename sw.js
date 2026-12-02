@@ -1,7 +1,7 @@
 /* Service worker de Config Repliable : rend l'application installable et l'ouvre même hors connexion.
    Stratégie « réseau d'abord » : en ligne, toujours la dernière version publiée (données comprises) ;
    hors ligne, la dernière copie gardée. Incrémenter CACHE si la liste des fichiers change. */
-const CACHE = 'config-repliable-v4';
+const CACHE = 'config-repliable-v5';
 const FICHIERS = [
   './', 'index.html', 'manifest.webmanifest', 'css/style.css',
   'js/calcul.js', 'js/modele-import-excel.js', 'js/export-excel.js', 'js/app.js', 'js/pwa.js',
@@ -13,7 +13,9 @@ const FICHIERS = [
 ];
 
 self.addEventListener('install', e => {
-  e.waitUntil(caches.open(CACHE).then(c => c.addAll(FICHIERS)).then(() => self.skipWaiting()));
+  e.waitUntil(caches.open(CACHE)
+    .then(c => c.addAll(FICHIERS.map(f => new Request(f, { cache: 'reload' }))))
+    .then(() => self.skipWaiting()));
 });
 
 self.addEventListener('activate', e => {
@@ -31,8 +33,10 @@ self.addEventListener('fetch', e => {
   if (req.method !== 'GET' || url.origin !== self.location.origin ||
       !url.pathname.startsWith(new URL(self.registration.scope).pathname)) return;
   const cle = url.origin + url.pathname;
+  // cache: 'no-cache' : revalide toujours auprès de GitHub Pages (qui garde les fichiers 10 min en cache navigateur),
+  // pour que l'appli et ses données soient toujours de la même version, la dernière publiée.
   e.respondWith(
-    fetch(req)
+    fetch(url.href, { cache: 'no-cache', credentials: 'same-origin' })
       .then(rep => {
         if (rep.ok) {
           const copie = rep.clone();
