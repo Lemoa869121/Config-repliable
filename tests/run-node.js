@@ -94,7 +94,9 @@ data.fermeture = ferm;
 var echecsFerm = 0;
 function qte(r, ref) { var l = r.fermeture.lignes.filter(function (x) { return x.ref === ref; })[0]; return l ? l.qte : 0; }
 // Multiplicateurs donnés par Forster le 13/11/2026
-[[3, 1, 1], [4, 1, 2], [5, 1, 2], [6, 1, 3], [7, 1, 3], [8, 1, 4], [3, 2, 2], [3, 3, 2], [4, 2, 3], [4, 3, 3], [4, 4, 4], [5, 2, 3], [5, 3, 3], [5, 4, 4]].forEach(function (t) {
+[[3, 1, 1], [4, 1, 2], [5, 1, 2], [6, 1, 3], [7, 1, 3], [8, 1, 4], [3, 2, 2], [3, 3, 2], [4, 2, 3], [4, 3, 3], [4, 4, 4], [5, 2, 3], [5, 3, 3], [5, 4, 4],
+  // Porte 4 vantaux pairs (objet XG61202A, Forster le 02/12/2026) : × 2
+  [4, 0, 2], [2, 2, 2], [0, 4, 2]].forEach(function (t) {
   ['fmf150', 'aucune'].forEach(function (quinc) {
     var c = { corps: '50', sens: 'int', gauche: t[0], droite: t[1], largeur: 900 * (t[0] + t[1]), hauteur: 2200,
       remplissage: 9, quincaillerie: quinc, serrure: '1pt', cremone: 'levier' };
@@ -115,7 +117,7 @@ function qte(r, ref) { var l = r.fermeture.lignes.filter(function (x) { return x
     qte(r, t[2] === '1pt' ? 'F19.3969.41' : 'F19.3974.41') === 1;
   if (!ok) { echecsFerm++; console.log('✗ serrurerie ' + t[0] + '+' + t[1] + ' ' + t[2] + ' : ' + JSON.stringify(r.fermeture || r.erreurs)); }
 });
-console.log('Serrurerie : ' + (echecsFerm ? echecsFerm + ' écart(s)' : '14 multiplicateurs Forster × 2 quincailleries + 5 cas serrure / crémone conformes'));
+console.log('Serrurerie : ' + (echecsFerm ? echecsFerm + ' écart(s)' : '17 multiplicateurs Forster × 2 quincailleries + 5 cas serrure / crémone conformes'));
 
 // Parclosage : tableau Forster Presto (y + a1 + a2 + b = 47), choix par défaut, épaisseurs hors tableau
 var pcl = data.parclosage, echecsPcl = 0;
