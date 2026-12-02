@@ -144,15 +144,17 @@ Comme les plans Forster (positions A / I 3+1 et 3+2 de la liste Presto, objet XG
 
 ## 5 septies. Coupes verticale (A-A) et horizontale (C-C) (02/12/2026)
 
-Affichées sous le schéma et imprimées. Contours exacts des profils repris des plans Forster Pro (`data/coupes.json`,
+Affichées sous le schéma et imprimées. Contours exacts des profils repris des plans Forster Pro (`data/coupes.json` v2,
 extraction : `outils/coupes/`), longueurs hors échelle (verre interrompu, comme les plans Forster).
-- Coupe horizontale (Presto corps 50) : mur (dormant 32800 + montant T), une jonction T|Z ou Z|T par paire de vantaux voisins,
-  jambage 32851 + tube pour n + 0 pair ; côté droit en miroir ; intérieur = coupe retournée avec T ↔ Z (comme les listes Forster).
-  Textes : numéro de vantail, cote d'axe, largeur de verre.
-- Coupe verticale (Presto corps 50, Unico 50) : dormant haut + traverse haute, traverses (32852, 02535 ; 531752, 531732), traverse basse ;
-  textes : hauteur de verre et de parclose de chaque champ.
-- Sources : XG61202A Pos 002 (Presto 50) et UP Pos 001 / 002 (Unico 50, porte battante : même profils de traverse et de bas).
-- Non disponibles (plans à fournir) : Presto corps 20 et 20/50, Unico 30 et 50+30, coupe horizontale Unico.
+- Les nœuds sont relevés **séparément en extérieur et en intérieur** (plans KDI-PRR et KDI-UNR) : sur les plans, la coupe n'est pas
+  retournée en intérieur ; seuls le haut (dormant + traverse haute) et les montants changent ; le bas et les traverses sont identiques.
+- Coupe horizontale : mur-g, une jonction par paire de vantaux voisins (T|Z ou Z|T, « 5 » = profil serrure en 50), mur-d ou jambage
+  (32851 + tube). Un nœud absent est remplacé par le miroir de son symétrique ; sinon la coupe affiche les dessins manquants.
+- Coupe verticale : haut, traverses de bas en haut (32852, 02535 ; 531752, 531732), bas ; textes : verre et parclose de chaque champ.
+- Couverture : Presto corps 50 et Unico 50 complets (ext. et int.) ; Presto corps 20 en extérieur ; Presto corps 20/50 en intérieur
+  (répartitions dont la jonction serrure est Z5|T, ex. 3+3) ; Unico 30 coupe verticale (porte UP).
+- Remarques : verre dessiné à l'épaisseur du plan (9 mm Presto, 24 mm Unico) ; Unico 30 : le plan UP met une traverse basse 531735
+  alors que le dossier Forster Pro repliable met 531755 (à confirmer).
 
 ## 6. Répartition des vantaux
 

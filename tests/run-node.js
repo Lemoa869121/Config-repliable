@@ -286,18 +286,36 @@ var echecsTrait = 0;
   if (ko.length) { echecsTrait++; console.log('✗ export barres 6 m : ' + ko.join(' ; ')); }
   else console.log('Export Excel : longueurs > 6 m en barres de 6000 + reste (8 contrôles OK, joints au mètre inchangés)');
 })();
-// Coupes : contours Forster disponibles pour toutes les traverses proposées (data/coupes.json)
+// Coupes : contours Forster (data/coupes.json v2) – nœuds disponibles pour les configurations courantes
 (function () {
   var cp = JSON.parse(fs.readFileSync(path.join(racine, 'data', 'coupes.json'), 'utf8')), ko = [];
+  var J = cp.jeux;
+  function verif(cle, sens, k, m, corpsData, gamme) {
+    var j = J[cle]; if (!j) { ko.push('jeu ' + cle); return; }
+    var H = j[sens].horizontale, mt = Calcul.montantsVantaux(k, m, sens), n = k + m;
+    var jb = Calcul.jambage({ gauche: k, droite: m }, corpsData);
+    var cles = [jb && jb.cote === 'g' ? 'jambage-g' : 'mur-g-' + mt[0].g];
+    for (var i = 0; i < n - 1; i++) cles.push('jonction-' + mt[i].d + mt[i + 1].g);
+    cles.push(jb && jb.cote === 'd' ? 'jambage-d' : 'mur-d-' + mt[n - 1].d);
+    cles.forEach(function (c) {
+      var sym = c.replace(/^mur-g/, 'mur-X').replace(/^mur-d/, 'mur-g').replace(/^mur-X/, 'mur-d')
+        .replace(/^jambage-g/, 'jambage-X').replace(/^jambage-d/, 'jambage-g').replace(/^jambage-X/, 'jambage-d')
+        .replace(/^jonction-([TZ])([TZ])$/, 'jonction-$2$1');
+      if (!H[c] && !H[sym]) ko.push(cle + ' ' + sens + ' ' + k + '+' + m + ' : ' + c);
+    });
+    if (!j[sens].verticale.haut || !j[sens].verticale.bas) ko.push(cle + ' ' + sens + ' verticale');
+  }
   var u = JSON.parse(fs.readFileSync(path.join(racine, 'data', 'unico.json'), 'utf8'));
-  ['mur-T', 'jonction-TZ', 'jonction-ZT', 'jambage'].forEach(function (k) { if (!cp['presto-50'].horizontale[k]) ko.push('presto-50 ' + k); });
-  Object.keys(data.corps['50'].traverses).forEach(function (t) { if (!cp['presto-50'].verticale['traverse-' + t]) ko.push('presto-50 traverse ' + t); });
-  Object.keys(u.corps['50'].traverses).forEach(function (t) { if (!cp['unico-50'].verticale['traverse-' + t]) ko.push('unico-50 traverse ' + t); });
-  [cp['presto-50'].horizontale, cp['presto-50'].verticale, cp['unico-50'].verticale].forEach(function (g) {
-    Object.keys(g).forEach(function (k) { if (!(g[k].longueur > 50 && g[k].d.length > 1000)) ko.push('nœud vide ' + k); });
+  [[2, 1], [3, 1], [3, 2], [4, 3], [8, 1], [4, 0], [0, 4], [5, 0], [1, 3]].forEach(function (km) {
+    ['ext', 'int'].forEach(function (s) {
+      verif('presto-50', s, km[0], km[1], data.corps['50']);
+      verif('unico-50', s, km[0], km[1], u.corps['50']);
+    });
   });
-  if (ko.length) { echecsTrait++; console.log('✗ coupes : ' + ko.join(' ; ')); }
-  else console.log('Coupes Forster : nœuds Presto 50 (horizontale + verticale) et Unico 50 (verticale) présents');
+  Object.keys(data.corps['50'].traverses).forEach(function (t) { if (!J['presto-50'].traverses[t]) ko.push('traverse ' + t); });
+  Object.keys(u.corps['50'].traverses).forEach(function (t) { if (!J['unico-50'].traverses[t]) ko.push('traverse Unico ' + t); });
+  if (ko.length) { echecsTrait++; console.log('✗ coupes : ' + ko.slice(0, 10).join(' ; ')); }
+  else console.log('Coupes Forster : Presto 50 et Unico 50 complets (ext. / int., 9 répartitions), traverses présentes');
 })();
 console.log('Dessin des ouvertures : ' + (echecsTrait ? echecsTrait + ' écart(s)' : '4 plans Forster conformes (plein / pointillé, sens de la pointe)'));
 
