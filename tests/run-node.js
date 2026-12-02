@@ -235,6 +235,26 @@ var echecsXG = 0;
   // Export Excel : tube en « Right »
   var lig = ExportExcel.lignesImport(r).filter(function (l) { return l.article === 'RR50502'; })[0];
   ctrl('export tube', lig && lig.emplacement === 'Right', JSON.stringify(lig));
+  // Traverses (objet XG61202A Pos 002) : 32852 + 02535, champ bas 389 ; vantail côté tube à 707,5 (Forster le 02/12/2026)
+  var rt = Calcul.calculer({ gamme: 'presto', corps: '50', sens: 'int', gauche: 4, droite: 0, largeur: 2830, hauteur: 2720,
+    remplissage: '9', traverses: ['32852', '02535'], hauteursChamps: [389] }, data);
+  if (!rt.ok) ko.push('traverses : ' + rt.erreurs);
+  else {
+    var cpt = {}; rt.pieces.forEach(function (p) { if (p.famille === 'parclose' || p.element === 'Traverse intermédiaire') { var k2 = p.ref + '|' + p.longueur; cpt[k2] = (cpt[k2] || 0) + 1; } });
+    ctrl('traverses 32852 / 02535 à 567,5', cpt['32852|567.5'] === 4 && cpt['02535|567.5'] === 4, JSON.stringify(cpt));
+    ctrl('parcloses 365 / 987,5 / 567,5', cpt['901246|365'] === 8 && cpt['901246|987.5'] === 16 && cpt['901246|567.5'] === 24, JSON.stringify(cpt));
+    var vt = rt.verres.map(function (v) { return v.qte + 'x' + v.largeur + 'x' + v.hauteur; }).join(' ');
+    ctrl('verres 389 / 1012', vt === '4x552x389 8x552x1012', vt);
+    var At = {}; rt.accessoires.forEach(function (a) { At[a.ref] = a.qte; });
+    // Forster 33,48 et 163 avec le vantail côté tube à 737,5 ; 707,5 retenu → 33,30 et 162
+    ctrl('joints vitrage par champ', At['905312'] === 33.3, At['905312']);
+    ctrl('boutons', At['906579'] === 162, At['906579']);
+    ctrl('joint de battue inchangé', At['905306'] === 48.08, At['905306']);
+  }
+  var rt2 = Calcul.calculer({ gamme: 'presto', corps: '50', sens: 'int', gauche: 4, droite: 0, largeur: 2830, hauteur: 2720, remplissage: '9', traverses: ['32852'], hauteursChamps: [3000] }, data);
+  ctrl('hauteur de champ impossible refusée', !rt2.ok, '');
+  var rt3 = Calcul.calculer({ gamme: 'presto', corps: '20', sens: 'int', gauche: 3, droite: 1, largeur: 3000, hauteur: 2200, remplissage: '9', traverses: ['32852'] }, data);
+  ctrl('traverses corps 20 refusées (profils à fournir)', !rt3.ok, '');
   if (ko.length) { echecsXG++; console.log('✗ XG61202A'); ko.forEach(function (x) { console.log('    ✗ ' + x); }); }
   else console.log('Presto n + 0 pair (objet XG61202A, 4+0 et miroir 0+4) : conforme');
 })();

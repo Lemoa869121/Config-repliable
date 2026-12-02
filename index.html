@@ -78,9 +78,25 @@
         <p class="aide" id="aideParclosage">Tableau Forster Presto « vitrage à sec, 1 parclose » : 4 à 27 mm.</p>
       </fieldset>
 
-      <fieldset class="bloc inactif">
-        <legend class="libelle">Traverses <span class="bientot">à venir</span></legend>
-        <label class="choix"><input type="radio" name="traverses" value="0" checked disabled> Aucune</label>
+      <fieldset class="bloc" id="blocTraverses">
+        <legend class="libelle">Traverses</legend>
+        <label class="etroit">Nombre par vantail
+          <select name="nbTraverses" id="nbTraverses">
+            <option value="0">Aucune</option>
+            <option value="1">1</option>
+            <option value="2">2</option>
+            <option value="3">3</option>
+          </select>
+        </label>
+        <div id="listeTraverses">
+          <label class="libelle-secondaire" data-traverse="1" hidden>Traverse 1 (en bas)<select name="traverse1"></select></label>
+          <label class="libelle-secondaire" data-traverse="2" hidden>Traverse 2<select name="traverse2"></select></label>
+          <label class="libelle-secondaire" data-traverse="3" hidden>Traverse 3<select name="traverse3"></select></label>
+          <label class="libelle-secondaire" id="champHauteurs" hidden>Hauteurs de verre des champs du bas (mm, facultatif)
+            <input type="text" name="hauteursChamps" placeholder="ex. 389 – vide : champs égaux">
+          </label>
+        </div>
+        <p class="aide" id="aideTraverses">Même disposition sur tous les vantaux. Traverse à la largeur entre montants, 2 parcloses par champ en largeur.</p>
       </fieldset>
 
       <fieldset class="bloc" id="blocFerrureUnico" hidden>

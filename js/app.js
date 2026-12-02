@@ -34,6 +34,9 @@
       corps: f.get('corps') || '50',
       remplissage: f.get('remplissage') || '9',
       matiereParclose: f.get('matiereParclose') || 'acier',
+      nbTraverses: f.get('nbTraverses') || '0',
+      traverse1: f.get('traverse1') || '', traverse2: f.get('traverse2') || '', traverse3: f.get('traverse3') || '',
+      hauteursChamps: (f.get('hauteursChamps') || '').trim(),
       parclosage: f.get('parclosage') || '',
       quincaillerie: f.get('quincaillerie') || 'aucune',
       fixation: f.get('fixation') || 'murale',
@@ -110,6 +113,17 @@
       s.push('<rect x="' + vx + '" y="' + vy + '" width="' + vw + '" height="' + vh + '" fill="#fff" stroke="' + bleu + '" stroke-width="' + 0.25 * u + '"/>');
       var gx = vx + cadre, gy = vy + cadre, gw = vw - 2 * cadre, gh = vh - 2 * cadre;
       s.push('<rect x="' + gx + '" y="' + gy + '" width="' + gw + '" height="' + gh + '" fill="#CFE0F2" stroke="' + bleu + '" stroke-width="' + 0.12 * u + '"/>');
+      // Traverses intermédiaires, à l'échelle des champs vitrés (de bas en haut)
+      if (r.champs && r.champs.traverses.length) {
+        var tot = r.champs.parcloses.reduce(function (t, x) { return t + x; }, 0) + r.champs.traverses.reduce(function (t, x) { return t + x.vue; }, 0);
+        var ech = gh / tot, yb = gy + gh;
+        r.champs.traverses.forEach(function (t, it) {
+          yb -= r.champs.parcloses[it] * ech;
+          var th = Math.max(t.vue * ech, 0.8 * u);
+          s.push('<rect x="' + gx + '" y="' + (yb - th) + '" width="' + gw + '" height="' + th + '" fill="#fff" stroke="' + bleu + '" stroke-width="' + 0.12 * u + '"/>');
+          yb -= t.vue * ech;
+        });
+      }
       // Lignes d'ouverture en V : pointe côté paumelles (côté droit en Din G, gauche en Din D, comme les plans Forster)
       var pivot = v.din === 'L' ? gx + gw : gx, oppose = v.din === 'L' ? gx : gx + gw;
       s.push('<polyline points="' + oppose + ',' + gy + ' ' + pivot + ',' + (gy + gh / 2) + ' ' + oppose + ',' + (gy + gh) + '" fill="none" stroke="' + encre + '" stroke-width="' + 0.1 * u + '"/>');
@@ -180,7 +194,7 @@
       tuile('Vantaux', r.cotes.n) +
       tuile('Baie', nf(e.largeur) + ' × ' + nf(e.hauteur)) +
       tuile('Ouvrant (Lv × Hv)', nf(r.cotes.Lv, 1) + ' × ' + nf(r.cotes.Hv, r.cotes.Hv % 1 ? 1 : 0)) +
-      tuile('Verre', nf(r.verres[0].largeur) + ' × ' + nf(r.verres[0].hauteur)) +
+      tuile('Verre', nf(r.verres[0].largeur) + ' × ' + (r.champs && r.champs.verres.length > 1 ? r.champs.verres.map(function (x) { return nf(x); }).join(' / ') : nf(r.verres[0].hauteur))) +
       tuile('Parclose', r.parclosage.choix.parclose + ' · ' + r.parclosage.choix.jointExterieur + ' / ' + r.parclosage.choix.jointInterieur) +
       '</div>');
 
@@ -270,6 +284,7 @@
     var e = r.entree, lignes = [];
     lignes.push(['Configurateur repliable Forster – liste matière (calcul non contractuel)']);
     if (e.chantier) lignes.push(['Chantier', e.chantier]);
+    if (r.champs && r.champs.traverses.length) lignes.push(['Traverses', r.champs.traverses.map(function (t) { return t.ref; }).join(' + ') + ' (de bas en haut, par vantail)']);
     lignes.push(['Gamme', data.libelle + (e.gamme === 'unico' ? ' – parclose ' + data.parclosage.matieres[e.matiereParclose || 'acier'] : ''), 'Sens', e.sens === 'ext' ? 'Extérieur' : 'Intérieur', 'Vantaux', e.gauche + ' à gauche + ' + e.droite + ' à droite']);
     lignes.push(['Largeur', e.largeur, 'Hauteur', e.hauteur, 'Corps', data.corps[e.corps].libelle, 'Remplissage', e.remplissage + ' mm', 'Parclose', r.parclosage.choix.parclose,
       'Quincaillerie', r.libelleQuincaillerie || 'Sans']);
@@ -413,6 +428,39 @@
     document.getElementById('aideQuincaillerie').hidden = !unico;
   }
 
+  /* Traverses : liste des articles (de bas en haut) et hauteurs de verre imposées */
+  function majTraverses(v) {
+    var corps = data.corps[v.corps], types = corps && corps.traverses;
+    var dispo = !!types && v.gamme !== 'unico';
+    var sel = document.getElementById('nbTraverses');
+    sel.disabled = !dispo;
+    if (!dispo) sel.value = '0';
+    var nb = Number(sel.value);
+    document.getElementById('aideTraverses').textContent = dispo
+      ? 'Même disposition sur tous les vantaux. Traverse à la largeur entre montants ; parcloses, joints et verres par champ.'
+      : (v.gamme === 'unico' ? 'Traverses non disponibles en Unico pour le moment.' : 'Traverses : profils à fournir pour cette épaisseur (disponible en corps 50).');
+    [1, 2, 3].forEach(function (i) {
+      var lab = document.querySelector('[data-traverse="' + i + '"]'), s2 = lab.querySelector('select');
+      lab.hidden = !dispo || i > nb;
+      var cles = types ? Object.keys(types) : [];
+      var sig = cles.join(',');
+      if (s2.dataset.sig !== sig) {
+        var memo = lireStockage() || {};
+        var ancien = s2.value || memo['traverse' + i];
+        s2.innerHTML = cles.map(function (c) { return '<option value="' + esc(c) + '">' + esc(types[c].libelle || c) + '</option>'; }).join('');
+        if (cles.indexOf(ancien) >= 0) s2.value = ancien;
+        s2.dataset.sig = sig;
+      }
+    });
+    document.getElementById('champHauteurs').hidden = !dispo || nb === 0;
+    var liste = [];
+    for (var i = 1; i <= (dispo ? nb : 0); i++) liste.push(form.elements['traverse' + i].value);
+    return {
+      traverses: liste,
+      hauteursChamps: String(v.hauteursChamps || '').split(/[;\s\/]+/).map(function (x) { return Number(x.replace(',', '.')); }).filter(function (x) { return x > 0; })
+    };
+  }
+
   function recalculer() {
     var g0 = lireFormulaire().gamme;
     if (g0 !== gammeAffichee || !data) majGamme(g0);
@@ -425,6 +473,9 @@
     document.getElementById('blocFixation').hidden = v.quincaillerie !== 'fmf100';
     majParclosage(v);
     v.parclosage = document.getElementById('parclosage').value;
+    var tr = majTraverses(v);
+    v.nbTraverses = form.elements.nbTraverses.value;
+    [1, 2, 3].forEach(function (i) { v['traverse' + i] = form.elements['traverse' + i].value; });
     var cremoneUtile = Calcul.avecCremone(v.gauche, v.droite);
     document.getElementById('blocCremone').classList.toggle('inactif', !cremoneUtile);
     Array.prototype.forEach.call(form.elements.cremone, function (r) { r.disabled = !cremoneUtile; });
@@ -435,7 +486,8 @@
     majTotal(v);
     document.getElementById('titreResultat').textContent = 'Liste matière' + (v.chantier ? ' – ' + v.chantier : '');
     document.title = (v.chantier ? v.chantier + ' – ' : '') + 'Configurateur repliable – Forster';
-    var r = Calcul.calculer(v, data);
+    var cfg = Object.assign({}, v, tr);
+    var r = Calcul.calculer(cfg, data);
     dernier = r;
     if (!r.ok) {
       message.hidden = false;

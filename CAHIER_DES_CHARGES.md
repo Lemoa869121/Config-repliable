@@ -114,6 +114,22 @@ Quand tous les vantaux sont d'un côté et en nombre pair (2+0, 4+0, 6+0… et 0
 - 916320 / 916322 : 2 + 2 par vantail (maintenu, l'objet en compte 1 + 1).
 n + 0 impair (3+0, 5+0…) : dormant complet, comme la liste de débit. Corps 20 et Unico : non traité.
 
+## 5 quinquies. Traverses intermédiaires (Presto, 02/12/2026)
+
+Source : objet XG61202A Pos 002 (I 4+0, 2830 × 2720, traverses 32852 et 02535) et consigne Forster du 02/12/2026
+(« la traverse fait la largeur entre les profils ouvrants, les parcloses font 2 fois la longueur de la traverse, les joints aussi »).
+- Saisie : nombre de traverses par vantail (0 à 3, même disposition sur tous les vantaux), article de chaque traverse de bas en haut,
+  hauteurs de verre imposées pour les champs du bas (facultatif ; sinon champs égaux).
+- Traverse : longueur = traverse basse (Lv − 140 en corps 50), coupe 90° / 90°.
+- Parcloses : par champ, 2 horizontales (Lv − 140) + 2 verticales (hauteur du champ).
+  Hauteur de parclose disponible = Hv − 180 − Σ vues (32852 : 90 mm ; 02535 : 60 mm, déduites de 365 + 90 + 987,5 + 60 + 987,5 = 2490).
+- Verre d'un champ = parclose du champ + 24 mm.
+- Joints de vitrage : périmètre de feuillure de chaque champ, 2 × (largeur + hauteur de parclose + 40) ; boutons au pas de 0,2 m de parclose.
+- Joint de battue inchangé.
+Résultat sur XG61202A : parcloses 365 / 987,5 / 987,5, verres 389 / 1012 / 1012 comme Forster ; joints 33,30 m et 162 boutons
+(Forster 33,48 et 163 avec un vantail côté tube de 737,5 ; 707,5 confirmé par Forster le 02/12/2026).
+Corps 20, mixte 20/50 et Unico : profils de traverse à fournir.
+
 ## 6. Répartition des vantaux
 
 k = vantaux repliés à gauche, m = à droite. « 3 » seul = 3 à gauche, 0 à droite.
@@ -308,4 +324,4 @@ Les remplissages (pas de référence article) ne sont pas exportés.
 ## 12. Questions ouvertes
 
 limites de hauteur ·
-bas de porte · autres remplissages · traverses · Unico : joints sur une autre taille de vantail, 987071, références XA00001 à XA00005, quantité des supports GJ10530B / BP (sets de 4 ?), aimants / pênes / notice absents du dossier, FMF 100.
+bas de porte · autres remplissages · traverses corps 20 / 20-50 et épaisseur 10 (profils à fournir) · Unico : joints sur une autre taille de vantail, 987071, références XA00001 à XA00005, quantité des supports GJ10530B / BP (sets de 4 ?), aimants / pênes / notice absents du dossier, FMF 100.

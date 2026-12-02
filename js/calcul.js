@@ -416,7 +416,56 @@
         ' à droite en ouverture ' + (cfg.sens === 'int' ? 'intérieure' : 'extérieure') +
         ' non vérifiée sur un exemple Forster : contrôlez les T / Z et les Din sur le schéma.');
     }
+    if ((cfg.traverses || []).filter(Boolean).length && data.corps[cfg.corps]) {
+      if (data.gamme === 'unico') erreurs.push('Traverses non disponibles en Unico pour le moment.');
+      else if (!data.corps[cfg.corps].traverses) erreurs.push('Traverses : profils à fournir pour cette épaisseur de profils (disponible en corps 50).');
+      else if (cfg.hauteur > 0) {
+        var chv = champsVitres(cfg, data.corps[cfg.corps], cfg.hauteur - data.corps[cfg.corps].cotes.dormantHauteur);
+        chv.erreurs.forEach(function (e) { erreurs.push(e); });
+      }
+    }
     return { erreurs: erreurs, alertes: alertes };
+  }
+
+  /* ---------- Traverses intermédiaires (Presto, objet XG61202A du 02/12/2026) ----------
+   * cfg.traverses : liste des articles de traverse, de bas en haut (mêmes sur tous les vantaux).
+   * cfg.hauteursChamps : hauteurs de verre imposées pour les champs du bas (facultatif) ; les champs
+   * restants se partagent également la hauteur.
+   * Hauteur de parclose disponible = Hv − déduction parclose verticale − Σ vues des traverses.
+   * Verre d'un champ = parclose du champ + (déduction parclose verticale − déduction verre en hauteur).
+   * Exemple 4+0, 2830 × 2720, 32852 (vue 90) + 02535 (vue 60), champ bas 389 :
+   * parcloses 365 / 987,5 / 987,5, verres 389 / 1012 / 1012 (comme Forster). */
+  function champsVitres(cfg, corps, Hv) {
+    var c = corps.cotes, liste = (cfg.traverses || []).filter(Boolean);
+    var types = corps.traverses || {};
+    var vHd = c.verreHauteur || c.verre;
+    var delta = c.parcloseVerticale - vHd;
+    var res = { traverses: [], parcloses: [], verres: [], erreurs: [] };
+    if (!liste.length) { res.parcloses = [Hv - c.parcloseVerticale]; res.verres = [Hv - vHd]; return res; }
+    var vues = 0;
+    liste.forEach(function (ref) {
+      var t = types[ref];
+      if (!t) { res.erreurs.push('Traverse ' + ref + ' non disponible pour cette épaisseur de profils.'); return; }
+      res.traverses.push(t); vues += t.vue;
+    });
+    if (res.erreurs.length) return res;
+    var nChamps = liste.length + 1, dispo = Hv - c.parcloseVerticale - vues;
+    var imposes = (cfg.hauteursChamps || []).filter(function (x) { return x > 0; });
+    if (imposes.length > liste.length) {
+      res.erreurs.push('Hauteurs de champs : ' + liste.length + ' valeur(s) au plus (le dernier champ prend le reste).');
+      return res;
+    }
+    var hp = imposes.map(function (g) { return g - delta; });
+    var reste = dispo - hp.reduce(function (a, b) { return a + b; }, 0);
+    var libres = nChamps - hp.length, partLibre = reste / libres;
+    if (hp.some(function (x) { return x <= 0; }) || !(partLibre > 0)) {
+      res.erreurs.push('Hauteurs de champs impossibles : il reste ' + arrondi(reste + libres * delta, 1) + ' mm de verre pour ' + libres + ' champ(s).');
+      return res;
+    }
+    for (var i = hp.length; i < nChamps; i++) hp.push(partLibre);
+    res.parcloses = hp.map(function (x) { return arrondi(x, 1); });
+    res.verres = hp.map(function (x) { return x + delta; });
+    return res;
   }
 
   /* ---------- Jambage sans dormant (Presto n + 0 pair) ----------
@@ -500,6 +549,7 @@
 
     // Ouvrants
     var ps = corps.profilSerrure ? positionProfilSerrure(k, m) : null;
+    var champs = unico ? champsVitres({}, corps, Hv) : champsVitres(cfg, corps, Hv);
     var largeursVantaux = [], reductionsRemplissage = [];
     for (var v = 1; v <= n; v++) {
       var serrureIci = ps && ps.vantail === v;
@@ -527,8 +577,14 @@
         }
       });
       ajouter('profil', art.traverseBasse, Lvv - c.traverseBasse - red, '90° / 90°', 'Traverse basse', v);
-      for (var p = 0; p < 2; p++) ajouter('parclose', parclose, Lvv - c.parcloseHorizontale - red, 'droite', 'Parclose horizontale', v);
-      for (p = 0; p < 2; p++) ajouter('parclose', parclose, Hv - c.parcloseVerticale, 'droite', 'Parclose verticale', v);
+      // Traverses intermédiaires : même longueur que la traverse basse (largeur entre montants)
+      champs.traverses.forEach(function (t) {
+        ajouter('profil', t, Lvv - c.traverseBasse - red, '90° / 90°', 'Traverse intermédiaire', v);
+      });
+      champs.parcloses.forEach(function (hp) {
+        for (var p = 0; p < 2; p++) ajouter('parclose', parclose, Lvv - c.parcloseHorizontale - red, 'droite', 'Parclose horizontale', v);
+        for (p = 0; p < 2; p++) ajouter('parclose', parclose, hp, 'droite', 'Parclose verticale', v);
+      });
     }
 
     // Quincaillerie
@@ -612,8 +668,10 @@
       // Les deux lignes 985304 sont additionnées pour la commande (affichées séparément pour le contrôle)
     } else {
       // Joint vitrage : périmètre de feuillure de chaque vantail (largeur réelle, y compris vantail à profil serrure)
+      // Avec traverses : périmètre de feuillure de chaque champ (hauteur = parclose du champ + 40 mm)
+      var ajoutH = feuillureH - (Hv - c.parcloseVerticale);
       var mlJointVitrage = arrondi(largeursVantaux.reduce(function (s, lv) {
-        return s + 2 * ((lv - c.feuillure) + feuillureH);
+        return s + champs.parcloses.reduce(function (t, hp) { return t + 2 * ((lv - c.feuillure) + hp + ajoutH); }, 0);
       }, 0) / 1000, 2);
       // Largeur nominale (sans profil serrure ni jambage) : 48,08 m sur l'objet XG61202A (4+0, 2830 × 2720)
       var mlJointBattue = arrondi(n * (2 * LvNominal + 4 * Hv - c.jointBattueConstante) / 1000, 2);
@@ -633,11 +691,14 @@
     // Presto : arrondi au mm le plus proche ; Unico : arrondi inférieur (comme Forster Pro : 2869,5 → 2869)
     var arr = data.arrondiVerre === 'inferieur' ? function (x) { return Math.floor(x + 1e-6); } : function (x) { return Math.floor(x + 0.5); };
     var vH = arr(Hv - vHd), verres = [];
+    var hauteursVerre = champs.traverses.length ? champs.verres.map(arr) : [vH];
     largeursVantaux.forEach(function (lv, idx) {
       var vL = arr(lv - c.verre - reductionsRemplissage[idx]);
-      var g = verres.filter(function (x) { return x.largeur === vL; })[0];
-      if (g) { g.qte++; return; }
-      verres.push({ libelle: 'Remplissage ' + epaisseur + ' mm', qte: 1, largeur: vL, hauteur: vH, m2Unitaire: arrondi(vL * vH / 1e6, 2) });
+      hauteursVerre.forEach(function (hv) {
+        var g = verres.filter(function (x) { return x.largeur === vL && x.hauteur === hv; })[0];
+        if (g) { g.qte++; return; }
+        verres.push({ libelle: 'Remplissage ' + epaisseur + ' mm', qte: 1, largeur: vL, hauteur: hv, m2Unitaire: arrondi(vL * hv / 1e6, 2) });
+      });
     });
     verres.forEach(function (x) { x.m2Total = arrondi(x.qte * x.largeur * x.hauteur / 1e6, 2); });
 
@@ -658,6 +719,8 @@
       }),
       vantailPrincipal: positionProfilSerrure(k, m),
       jambage: jb ? { cote: jb.cote, vantail: jb.vantail } : null,
+      champs: { traverses: champs.traverses.map(function (t) { return { ref: t.ref, vue: t.vue }; }), parcloses: champs.parcloses,
+        verres: champs.verres.map(arr), deductionParcloseVerticale: c.parcloseVerticale },
       pieces: pieces,
       debit: debit,
       barres: barres,
@@ -680,6 +743,7 @@
     quincaillerieFMFUnico: quincaillerieFMFUnico,
     montagesFMF150: montagesFMF150,
     jambage: jambage,
+    champsVitres: champsVitres,
     fermetureUnico: fermetureUnico,
     fermeture: fermeture,
     combinaisonsParclosage: combinaisonsParclosage,

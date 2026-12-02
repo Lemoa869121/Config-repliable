@@ -53,7 +53,22 @@
         "deductionHauteur": 70,
         "dormantLargeur": 120,
         "axeExtreme": 35
-      }
+      },
+      "traverses": {
+        "32852": {
+          "ref": "32852",
+          "designation": "PRESTO T 90MM (50MM)",
+          "vue": 90,
+          "libelle": "32852 – Presto T 90 mm (corps 50), vue 90 mm"
+        },
+        "02535": {
+          "ref": "02535",
+          "designation": "NORM T 40MM (PROFONDEUR 50MM)",
+          "vue": 60,
+          "libelle": "02535 – Norm T 40 mm, profondeur 50, vue 60 mm"
+        }
+      },
+      "traversesSource": "Objet XG61202A Pos 002 (02/12/2026) : vues déduites des parcloses 365 + 90 + 987,5 + 60 + 987,5 = 2490"
     },
     "20": {
       "libelle": "Tout en corps de 20",
