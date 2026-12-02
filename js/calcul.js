@@ -417,8 +417,7 @@
         ' non vérifiée sur un exemple Forster : contrôlez les T / Z et les Din sur le schéma.');
     }
     if ((cfg.traverses || []).filter(Boolean).length && data.corps[cfg.corps]) {
-      if (data.gamme === 'unico') erreurs.push('Traverses non disponibles en Unico pour le moment.');
-      else if (!data.corps[cfg.corps].traverses) erreurs.push('Traverses : profils à fournir pour cette épaisseur de profils (disponible en corps 50).');
+      if (!data.corps[cfg.corps].traverses) erreurs.push('Traverses : profils à fournir pour cette épaisseur de profils (disponible en corps 50).');
       else if (cfg.hauteur > 0) {
         var chv = champsVitres(cfg, data.corps[cfg.corps], cfg.hauteur - data.corps[cfg.corps].cotes.dormantHauteur);
         chv.erreurs.forEach(function (e) { erreurs.push(e); });
@@ -558,7 +557,7 @@
 
     // Ouvrants
     var ps = corps.profilSerrure ? positionProfilSerrure(k, m) : null;
-    var champs = unico ? champsVitres({}, corps, Hv) : champsVitres(cfg, corps, Hv);
+    var champs = champsVitres(cfg, corps, Hv);
     var largeursVantaux = [], reductionsRemplissage = [];
     for (var v = 1; v <= n; v++) {
       var serrureIci = ps && ps.vantail === v;
@@ -655,8 +654,10 @@
     if (unico) {
       // Unico (dossier Forster Pro du 19/11/2026) – longueurs en mm, constantes par épaisseur (corps.joints)
       var cj = corps.joints, ja = acc.joints;
+      // Périmètre des verres : un verre par champ quand il y a des traverses (objet UP du 02/12/2026 : 6,64 m = Σ verres + 128)
       var perimVerres = largeursVantaux.reduce(function (s, lv, idx) {
-        return s + 2 * ((lv - c.verre - reductionsRemplissage[idx]) + (Hv - c.verreHauteur));
+        var lg = lv - c.verre - reductionsRemplissage[idx];
+        return s + champs.verres.reduce(function (t, hg) { return t + 2 * (lg + hg); }, 0);
       }, 0);
       var perimVantaux = largeursVantaux.reduce(function (s, lv) { return s + 2 * (lv + Hv); }, 0);
       var ml = function (mm) { return arrondi(mm / 1000, 2); };

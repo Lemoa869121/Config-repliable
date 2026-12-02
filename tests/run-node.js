@@ -356,5 +356,26 @@ function arrondi2(x) { return Math.round(x * 100) / 100; }
   controlesU++;
   if (!(octets[0] === 0x50 && nbPieces === r.pieces.length && mixte === 1)) { echecsU++; console.log('✗ Unico export Excel'); }
 })();
+// Traverses Unico (objet UP du 02/12/2026, porte Unico 50 : Lv 910, Hv 1945) : parcloses 840 / 850, verres 864 / 874
+(function () {
+  var c50 = dataU.corps['50'], ko = [];
+  [['531752', 840, 864], ['531732', 850, 874]].forEach(function (t) {
+    var ch = Calcul.champsVitres({ traverses: [t[0]] }, c50, 1945);
+    if (ch.parcloses.join() !== [t[1], t[1]].join() || ch.verres.map(Math.floor).join() !== [t[2], t[2]].join()) ko.push(t[0] + ' : ' + ch.parcloses + ' / ' + ch.verres);
+  });
+  var r = Calcul.calculer({ gamme: 'unico', corps: '50', sens: 'int', gauche: 2, droite: 1, largeur: 3350, hauteur: 3055, remplissage: '24', traverses: ['531752'] }, dataU);
+  if (!r.ok) ko.push(r.erreurs.join(' '));
+  else {
+    var tv = r.pieces.filter(function (p) { return p.element === 'Traverse intermédiaire'; });
+    if (tv.length !== 3 || tv[0].longueur !== 970) ko.push('traverses ' + JSON.stringify(tv));
+    var vt = r.verres.map(function (v) { return v.qte + 'x' + v.largeur + 'x' + v.hauteur; }).join(' ');
+    if (vt !== '6x954x1391') ko.push('verres ' + vt);
+    var j = r.accessoires.filter(function (a) { return a.ref === '905386'; })[0].qte;
+    // Σ verres (6 × 2 × (954 + 1391,25)) + 3 × 128
+    if (Math.abs(j - 28.53) > 0.011) ko.push('joint vitrage ' + j);
+  }
+  controlesU += 5;
+  if (ko.length) { echecsU++; console.log('✗ Unico traverses : ' + ko.join(' ; ')); }
+})();
 console.log('Unico : ' + (echecsU ? echecsU + ' écart(s)' : comparees + ' positions du dossier Forster Pro, ' + controlesU + ' contrôles OK'));
 process.exit(res.echecs || echecsExport || echecsFmf || echecs100 || echecsFerm || echecsPcl || echecs20 || echecsU || echecsNomen || echecsXG || echecsTrait ? 1 : 0);

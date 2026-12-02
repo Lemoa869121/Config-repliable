@@ -15,7 +15,7 @@ Application web qui sort la **liste matière d'une porte repliable** : débit de
 | Dimensions | Largeur et hauteur de baie | Limites de hauteur |
 | Profils | Presto : corps de 50, corps de 20, corps de 20 avec profil serrure en 50. Unico : 50, 30, 30 avec profil serrure en 50 (50+30) | – |
 | Remplissage | Presto : 4 à 27 mm, tableau Forster Presto. Unico : 20 à 47 mm, tableau Forster Unico « vitrage à sec », parclose acier, inox ou aluminium. Choix parmi les combinaisons possibles | – |
-| Traverses | Presto corps 50 : 0 à 3 par vantail, 32852 (Presto T 90) ou 02535 (Norm T 40), champs égaux ou hauteurs de verre imposées en bas | Corps 20 et 20/50 (profils à fournir), Unico |
+| Traverses | 0 à 3 par vantail, champs égaux ou hauteurs de verre imposées en bas. Presto corps 50 : 32852 (Presto T 90) ou 02535 (Norm T 40) ; Unico : 531752 (T 90) ou 531732 (T 70) | Presto corps 20 et 20/50 (profils à fournir) |
 | Serrurerie | Presto : serrure 1 ou 3 points, crémone à levier ou à cylindre (si impair des deux côtés), pièces de paumelle. Unico : ferrure du dossier Forster Pro, imposée par l'épaisseur | – |
 | Quincaillerie | Presto : FMF 150, FMF 100 (murale ou plafond). Unico : FMF 150 selon le dossier Forster Pro (rail, bandeau, profil bas, joint et seuil à la longueur réelle). Sans quincaillerie | FMF 100 en Unico |
 

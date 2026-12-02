@@ -435,14 +435,14 @@
   /* Traverses : liste des articles (de bas en haut) et hauteurs de verre imposées */
   function majTraverses(v) {
     var corps = data.corps[v.corps], types = corps && corps.traverses;
-    var dispo = !!types && v.gamme !== 'unico';
+    var dispo = !!types;
     var sel = document.getElementById('nbTraverses');
     sel.disabled = !dispo;
     if (!dispo) sel.value = '0';
     var nb = Number(sel.value);
     document.getElementById('aideTraverses').textContent = dispo
       ? 'Même disposition sur tous les vantaux. Traverse à la largeur entre montants ; parcloses, joints et verres par champ.'
-      : (v.gamme === 'unico' ? 'Traverses non disponibles en Unico pour le moment.' : 'Traverses : profils à fournir pour cette épaisseur (disponible en corps 50).');
+      : 'Traverses : profils à fournir pour cette épaisseur (disponible en Presto corps 50 et en Unico).';
     [1, 2, 3].forEach(function (i) {
       var lab = document.querySelector('[data-traverse="' + i + '"]'), s2 = lab.querySelector('select');
       lab.hidden = !dispo || i > nb;

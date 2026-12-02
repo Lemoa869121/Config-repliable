@@ -128,7 +128,13 @@ Source : objet XG61202A Pos 002 (I 4+0, 2830 × 2720, traverses 32852 et 02535) 
 - Joint de battue inchangé.
 Résultat sur XG61202A : parcloses 365 / 987,5 / 987,5, verres 389 / 1012 / 1012 comme Forster ; joints 33,30 m et 162 boutons
 (Forster 33,48 et 163 avec un vantail côté tube de 737,5 ; 707,5 confirmé par Forster le 02/12/2026).
-Corps 20, mixte 20/50 et Unico : profils de traverse à fournir.
+Corps 20 et mixte 20/50 : profils de traverse à fournir.
+
+**Unico (objet UP du 02/12/2026, porte Unico 50 1 vantail 1000 × 2000)** : traverses 531752 (Unico T 90, vue 90) et 531732
+(Unico T 70, vue 70), proposées en Unico 50, 30 et 50+30. Mêmes règles : longueur = traverse basse (Lv − 130 en 50, Lv − 90 en 30),
+parcloses par champ (Hv − 175 − vues en 50), verre = parclose + 24,5 arrondi inférieur (UP : parcloses 840 / 850, verres 864 / 874).
+Joints de vitrage et 985305 : Σ des périmètres des verres de tous les champs + constante par vantail (UP : 6,64 m = Σ verres + 128).
+À confirmer : constante du 985305 avec traverses (UP : + 208 au lieu de + 293, mais c'est une porte battante) et usage de la 531752 en Unico 30.
 
 ## 5 sexies. Dessin des ouvertures sur le schéma (02/12/2026)
 
