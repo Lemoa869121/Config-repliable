@@ -334,7 +334,7 @@ Pas d'aimants, pênes bas, gabarit, emballage ni notice (absents du dossier). FM
 - **Porte paire** : 1 **kit serrure WSS** par côté équipé, à la place de la serrure de la gamme : F19.3979.41 (FFR.051F, Din L) ou
   F19.3980.41 (FFR.052F, Din R) selon le Din du vantail principal du côté (à la rencontre, ou au jambage en n + 0), F19.3981.41 (053F),
   F19.3982.41 (054F), F19.3983.41 (055F), F19.3984.41 (056F), FFR.057F.ND.A (cache de têtière L266, sans code F19) ; + kits crémone.
-- **Presto porte paire** : kit serrure sans FFR.057F, kits crémone sans FFR.087F ni 987.081. **Unico** : kits complets.
+- **FFR.057F, FFR.087F et 987.081 : Unico seulement**, jamais en Presto (porte paire ou impaire ; consigne du 02/12/2026, 17 h 37). **Unico** : kits complets.
 - F19.3983.41 : commun au kit serrure (FFR.055F) et au kit crémone (FFR.068F) → quantités additionnées. F19.3982.41 (054F) et
   F19.3987.41 (067F) restent deux articles distincts. Articles sans code F19 : référence FFR et quantité.
 - Unico : la ligne 987081 du dossier (2 × P plaques) est remplacée par le 987.081 des kits crémone (à confirmer).

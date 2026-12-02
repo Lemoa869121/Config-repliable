@@ -374,7 +374,7 @@
           (g === 'Pièces de paumelle' ? ' (× ' + r.fermeture.paires + ' : paire' + (r.fermeture.paires > 1 ? 's' : '') + ' de vantaux repliés)' : '') +
           (g === 'Verrouillage des vantaux' ? ' (P = ' + r.fermeture.paires + ' paire' + (r.fermeture.paires > 1 ? 's' : '') + ' de vantaux)' : '') +
           (g === 'Kit serrure WSS' && r.fermeture.wss ? ' (× ' + r.fermeture.wss.kitsSerrure + ' : porte paire, 1 par côté – Din ' + r.fermeture.wss.dinPrincipaux.map(function (d) { return d === 'L' ? 'G' : 'D'; }).join(' / ') + ' du vantail principal)' : '') +
-          (g === 'Kit crémone WSS' && r.fermeture.wss ? ' (× ' + r.fermeture.wss.kitsCremone + ' : floor(k/2) + floor(m/2)' + (r.fermeture.wss.paire && r.entree.gamme !== 'unico' ? ', sans FFR.087F ni 987.081' : '') + ')' : '') + '</td></tr>';
+          (g === 'Kit crémone WSS' && r.fermeture.wss ? ' (× ' + r.fermeture.wss.kitsCremone + ' : floor(k/2) + floor(m/2)' + (r.entree.gamme !== 'unico' ? ', sans FFR.087F ni 987.081 (Unico seulement)' : '') + ')' : '') + '</td></tr>';
         rows.forEach(function (a) {
           corps += '<tr><td class="ref">' + esc(a.ref) + '</td><td>' + esc(a.designation) +
             (a.aConfirmer ? ' <span class="a-confirmer">' + esc(a.aConfirmer) + '</span>' : '') +

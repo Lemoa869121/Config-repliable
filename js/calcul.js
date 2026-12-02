@@ -305,11 +305,11 @@
    * Kits crémone = floor(k/2) + floor(m/2) (1+2 → 1, 3+2 → 2, 5+5 → 4, 2+0 → 1, 4+0 → 2, 2+4 → 3, 6+0 → 3).
    * Porte paire : 1 kit serrure WSS par côté équipé (à la place de la serrure de la gamme), avec FFR.051F (Din L)
    * ou FFR.052F (Din R) selon le Din du vantail principal du côté (vantail à la rencontre, ou au jambage en n + 0).
-   * Presto porte paire : kit serrure sans FFR.057F, kits crémone sans FFR.087F ni 987.081 ; Unico : kits complets.
+   * FFR.057F, FFR.087F et 987.081 : Unico seulement (jamais en Presto, consigne du 02/12/2026) ; Unico : kits complets.
    * Renvoie { paire, kitsSerrure, kitsCremone, lignes }. */
   function portePaire(k, m) { return k % 2 === 0 && m % 2 === 0; }
   function kitsWSS(cfg, w, gamme) {
-    var k = cfg.gauche, m = cfg.droite, paire = portePaire(k, m), complet = gamme === 'unico' || !paire;
+    var k = cfg.gauche, m = cfg.droite, paire = portePaire(k, m), unico = gamme === 'unico';
     var din = dinVantaux(k, m, cfg.sens);
     var principaux = [];
     if (paire) {
@@ -320,13 +320,13 @@
     principaux.forEach(function (d) {
       w.kitSerrure.articles.forEach(function (a) {
         if (a.din && a.din !== d) return;
-        if (a.retireEnPrestoPaire && !complet) return;
+        if (a.unicoSeulement && !unico) return;
         lignes.push({ article: a, qte: a.qte, groupe: w.kitSerrure.libelle });
       });
     });
     if (nbCremone > 0) {
       w.kitCremone.articles.forEach(function (a) {
-        if (a.retireEnPrestoPaire && !complet) return;
+        if (a.unicoSeulement && !unico) return;
         lignes.push({ article: a, qte: a.qte * nbCremone, groupe: w.kitCremone.libelle });
       });
     }

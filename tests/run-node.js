@@ -124,7 +124,7 @@ function qte(r, ref) { var l = r.fermeture.lignes.filter(function (x) { return x
 // Kits WSS (consignes Forster du 02/12/2026)
 [
   // [gauche, droite, kits serrure, kits crémone]
-  [1, 2, 0, 1], [3, 2, 0, 2], [5, 5, 0, 4], [2, 0, 1, 1], [4, 0, 1, 2], [2, 4, 2, 3], [6, 0, 1, 3], [2, 2, 2, 2]
+  [1, 2, 0, 1], [3, 2, 0, 2], [5, 5, 0, 4], [5, 1, 0, 2], [2, 0, 1, 1], [4, 0, 1, 2], [2, 4, 2, 3], [6, 0, 1, 3], [2, 2, 2, 2]
 ].forEach(function (t) {
   var c = { corps: '50', sens: 'ext', gauche: t[0], droite: t[1], largeur: 900 * (t[0] + t[1]), hauteur: 2200, remplissage: 9, serrure: '3pts', cremone: 'levier' };
   var r = Calcul.calculer(c, data), ko = [];
@@ -138,7 +138,8 @@ function qte(r, ref) { var l = r.fermeture.lignes.filter(function (x) { return x
   var nbDin = qte(r, 'F19.3979.41') + qte(r, 'F19.3980.41');
   if (nbDin !== t[2]) ko.push('051 / 052 : ' + nbDin);
   if (paire && (qte(r, 'FFR.057F.ND.A') || qte(r, 'FFR.087F.ND.A') || qte(r, '987081'))) ko.push('057 / 087 / 987081 présents en porte paire');
-  if (!paire && (qte(r, 'FFR.087F.ND.A') !== t[3] || qte(r, '987081') !== t[3])) ko.push('087 / 987081 absents en porte impaire');
+  // FFR.057F, FFR.087F, 987.081 : Unico seulement (consigne du 02/12/2026, 17 h 37) – jamais en Presto
+  if (qte(r, 'FFR.057F.ND.A') || qte(r, 'FFR.087F.ND.A') || qte(r, '987081')) ko.push('057 / 087 / 987081 en Presto');
   // F19.3983.41 : 1 par kit serrure + 2 par kit crémone (réf. commune FFR.055F / FFR.068F)
   if (qte(r, 'F19.3983.41') !== t[2] + 2 * t[3]) ko.push('F19.3983.41 : ' + qte(r, 'F19.3983.41'));
   // F19.3982.41 (FFR.054F) et F19.3987.41 (FFR.067F) séparés
@@ -151,7 +152,7 @@ function qte(r, ref) { var l = r.fermeture.lignes.filter(function (x) { return x
   var d = r.vantaux[1].din === 'L' ? 'F19.3979.41' : 'F19.3980.41';
   if (qte(r, d) !== 1) { echecsFerm++; console.log('✗ kit serrure WSS : Din du vantail principal'); }
 })();
-console.log('Serrurerie : ' + (echecsFerm ? echecsFerm + ' écart(s)' : '17 multiplicateurs Forster × 2 quincailleries + 5 cas serrure / crémone + 8 cas de kits WSS conformes'));
+console.log('Serrurerie : ' + (echecsFerm ? echecsFerm + ' écart(s)' : '17 multiplicateurs Forster × 2 quincailleries + 5 cas serrure / crémone + 9 cas de kits WSS conformes'));
 
 // Parclosage : tableau Forster Presto (y + a1 + a2 + b = 47), choix par défaut, épaisseurs hors tableau
 var pcl = data.parclosage, echecsPcl = 0;
