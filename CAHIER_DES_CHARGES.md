@@ -312,7 +312,13 @@ Pv = périmètre de chaque vantail 2 (Lv + Hv) ; Pg = périmètre de chaque verr
 - Unico 50 et 50+30 : FFR018FND × 1, FFR019FND (kit n°1) × 1 – jamais 907350 / 907353 avec la FFR018FND, incompatibles (consigne du 02/12/2026 ; le dossier Forster Pro les mettait) ; 987010, 987011, 987454, 987702 × P ; 987072 × 3P ; 987081 × 2P.
 - Unico 30 : 987499 × 1, 907327 × 2, 907337 × 2, 987009 × 1 ; 987071 × (4 + 2P) (à confirmer : n + 3 donne les mêmes valeurs
   sur le dossier) ; XA00001, XA00003, XA00004 × P ; XA00002, XA00005 × 2P (références provisoires du dossier).
-- Pas de choix serrure / crémone ni de pièces de paumelle FFR.065F à 069F en Unico.
+- Pas de choix serrure / crémone en Unico.
+- **Pièces WSS Unico 50 et 50+30** (option cochée par défaut ; Forster « Le repliable » p. 15 / 17, 02/12/2026) :
+  WSS 02.242.1225.112 (F19.3987.41) : ext. ceil(k/2) + ceil(m/2), int. ceil(n/2) ;
+  WSS 07.344.0000.426 (F19.3985.41) : ext. floor(n/2), int. floor(k/2) + floor(m/2) ;
+  intérieur : verrou WSS 01.333.2000 (Din L, si un seul vantail à droite) ou 01.332.2000 (Din R), sauf si k et m sont pairs.
+  Formules vérifiées sur les 24 lignes des tableaux (2+0 à 6+0) ; au-delà : « à confirmer ». Non repris : 02.820.11.20.010
+  (variante en italique), « Standard Schloss » et 987454 (déjà dans la ferrure). Unico 30 : pièces WSS du dossier (XA00001 à XA00005).
 
 ### 13.5 Quincaillerie FMF 150 en Unico
 

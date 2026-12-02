@@ -35,6 +35,7 @@
       corps: f.get('corps') || '50',
       remplissage: f.get('remplissage') || '9',
       matiereParclose: f.get('matiereParclose') || 'acier',
+      wss: form.elements.wss ? form.elements.wss.checked : true,
       nbTraverses: f.get('nbTraverses') || '0',
       traverse1: f.get('traverse1') || '', traverse2: f.get('traverse2') || '', traverse3: f.get('traverse3') || '',
       coteTraverse1: f.get('coteTraverse1') || '', coteTraverse2: f.get('coteTraverse2') || '', coteTraverse3: f.get('coteTraverse3') || '',
@@ -53,6 +54,8 @@
       if (!champs) return;
       if (champs instanceof RadioNodeList) {
         Array.prototype.forEach.call(champs, function (r) { if (!r.disabled) r.checked = (r.value === String(v[nom])); });
+      } else if (champs.type === 'checkbox') {
+        champs.checked = v[nom] !== false;
       } else if (!champs.disabled) {
         champs.value = v[nom];
       }
@@ -363,7 +366,7 @@
     if (r.fermeture && r.fermeture.lignes.length) {
       var note = r.fermeture.unico ? r.fermeture.serrure + ' – dossier Forster Pro'
         : r.fermeture.serrure + (r.fermeture.cremone ? ' + ' + r.fermeture.cremone : ' – sans crémone');
-      var groupes = ['Serrure', 'Crémone', 'Pièces de paumelle', 'Verrouillage des vantaux'];
+      var groupes = ['Serrure', 'Crémone', 'Pièces de paumelle', 'Verrouillage des vantaux', 'Pièces WSS (option)'];
       var corps = '';
       groupes.forEach(function (g) {
         var rows = r.fermeture.lignes.filter(function (l) { return l.groupe === g; });
@@ -592,6 +595,7 @@
     if (g0 !== gammeAffichee || !data) majGamme(g0);
     var v = lireFormulaire();
     if (v.gamme === 'unico') {
+      document.getElementById('choixWss').hidden = !(data.fermeture.wss && data.fermeture.wss.corps.indexOf(v.corps) >= 0);
       var fu = data.fermeture.ferrures[data.fermeture.ferrureParCorps[v.corps]];
       document.getElementById('aideFerrureUnico').textContent = (fu ? fu.libelle + '. ' : '') +
         'Ferrure du dossier Forster Pro, imposée par l\'épaisseur des profils (pas de choix serrure / crémone en Unico).';

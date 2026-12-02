@@ -320,6 +320,22 @@
     return { lignes: lignes, serrure: serrure.libelle, cremone: cremone ? cremone.libelle : null, paires: paires };
   }
 
+  /* ---------- Pièces WSS Unico (Forster « Le repliable », p. 15 et 17, 02/12/2026) ----------
+   * Formules retrouvant les 12 configurations (2+0 … 6+0) des deux tableaux :
+   *  - WSS 02.242.1225.112 (F19.3987.41) : ext. ceil(k/2) + ceil(m/2) ; int. ceil(n/2)
+   *  - WSS 07.344.0000.426 (F19.3985.41) : ext. floor(n/2) ; int. floor(k/2) + floor(m/2)
+   *  - verrou WSS 01.333.2000 (Din L) / 01.332.2000 (Din R), intérieur seulement, sauf si k et m sont pairs :
+   *    Din L quand un seul vantail est à droite (2+1, 3+1, 4+1, 5+1), sinon Din R (3+0, 5+0, 3+2, 3+3).
+   * Renvoie [067, 065, verrou Din L, verrou Din R]. */
+  var TABLEAU_WSS = ['2+0', '3+0', '2+1', '3+1', '2+2', '4+0', '5+0', '4+1', '3+2', '5+1', '3+3', '6+0'];
+  function horsTableauWSS(k, m) { return TABLEAU_WSS.indexOf(k + '+' + m) < 0; }
+  function piecesWSSUnico(k, m, sens) {
+    var n = k + m, deuxPairs = k % 2 === 0 && m % 2 === 0;
+    if (sens === 'ext') return [Math.ceil(k / 2) + Math.ceil(m / 2), Math.floor(n / 2), 0, 0];
+    var verrou = deuxPairs ? 0 : 1;
+    return [Math.ceil(n / 2), Math.floor(k / 2) + Math.floor(m / 2), m === 1 ? verrou : 0, m === 1 ? 0 : verrou];
+  }
+
   /* ---------- Ferrure Unico (dossier Forster Pro du 19/11/2026) ----------
    * Quantité = fixe + parPaire × P, avec P = floor(n / 2). Pas de choix serrure / crémone en Unico. */
   function fermetureUnico(cfg, f) {
@@ -329,6 +345,14 @@
       return { ref: a.ref, designation: a.designation, qte: (a.fixe || 0) + (a.parPaire || 0) * P, unite: 'Pce',
         groupe: a.groupe, aConfirmer: a.aConfirmer || null };
     }).filter(function (l) { return l.qte > 0; });
+    // Pièces WSS (« Le repliable », colonnes « Optionnel ») : Unico 50 et 50+30, cochées par défaut
+    if (f.wss && f.wss.corps.indexOf(cfg.corps) >= 0 && cfg.wss !== false) {
+      piecesWSSUnico(cfg.gauche, cfg.droite, cfg.sens).forEach(function (q, i) {
+        var a = f.wss.articles[i];
+        if (q > 0) lignes.push({ ref: a.ref, designation: a.designation, qte: q, unite: 'Pce', groupe: 'Pièces WSS (option)',
+          aConfirmer: horsTableauWSS(cfg.gauche, cfg.droite) ? 'configuration hors du tableau « Le repliable » : quantité par la formule, à confirmer' : null });
+      });
+    }
     return { lignes: lignes, serrure: fe.libelle, cremone: null, paires: P, unico: true };
   }
 
@@ -769,6 +793,7 @@
     champsVitres: champsVitres,
     traitOuverture: traitOuverture,
     fermetureUnico: fermetureUnico,
+    piecesWSSUnico: piecesWSSUnico,
     fermeture: fermeture,
     combinaisonsParclosage: combinaisonsParclosage,
     positionProfilSerrure: positionProfilSerrure,

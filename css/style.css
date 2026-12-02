@@ -146,3 +146,5 @@ tr.sous-titre td { background: #f4f6f9; font-weight: 500; color: var(--fo-blue);
   .entete, .bandeau, th, tr.sous-titre td { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
   th, td { padding: 3px 6px; }
 }
+
+.choix[hidden] { display: none; }

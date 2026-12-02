@@ -367,7 +367,8 @@ cu.cas.forEach(function (cas) {
     ctrl('joint ' + ref, J[ref] != null && Math.abs(J[ref] - cas.joints[ref]) <= 0.0151, (J[ref] || 0) + ' ≠ ' + cas.joints[ref]);
   });
   // Pièces : ferrure, accessoires, quincaillerie
-  var Q = {}; r.accessoires.concat(r.fermeture.lignes, r.quincaillerie).filter(function (x) { return x.unite === 'Pce'; })
+  // Pièces WSS (option « Le repliable ») absentes du dossier Forster Pro : hors comparaison
+  var Q = {}; r.accessoires.concat(r.fermeture.lignes.filter(function (x) { return x.groupe !== 'Pièces WSS (option)'; }), r.quincaillerie).filter(function (x) { return x.unite === 'Pce'; })
     .forEach(function (x) { Q[x.ref] = (Q[x.ref] || 0) + x.qte; });
   // Consigne du 02/12/2026 : avec la serrure FFR018FND, kit FFR019FND × 1 à la place de 907350 / 907353 (incompatibles)
   var attP = {}; Object.keys(cas.pieces).forEach(function (k) { attP[k] = cas.pieces[k]; });
@@ -431,6 +432,25 @@ function arrondi2(x) { return Math.round(x * 100) / 100; }
   }
   controlesU += 5;
   if (ko.length) { echecsU++; console.log('✗ Unico traverses : ' + ko.join(' ; ')); }
+})();
+// Pièces WSS Unico : tableaux « Le repliable » p. 15 (ext.) et p. 17 (int.) – [067, 065, verrou Din L, verrou Din R]
+(function () {
+  var ko = [];
+  var ext = { '2+0': [1, 1], '3+0': [2, 1], '2+1': [2, 1], '3+1': [3, 2], '2+2': [2, 2], '4+0': [2, 2], '5+0': [3, 2], '4+1': [3, 2], '3+2': [3, 2], '5+1': [4, 3], '3+3': [4, 3], '6+0': [3, 3] };
+  var int = { '2+0': [1, 1, 0, 0], '3+0': [2, 1, 0, 1], '2+1': [2, 1, 1, 0], '3+1': [2, 1, 1, 0], '2+2': [2, 2, 0, 0], '4+0': [2, 2, 0, 0], '5+0': [3, 2, 0, 1], '4+1': [3, 2, 1, 0], '3+2': [3, 2, 0, 1], '5+1': [3, 2, 1, 0], '3+3': [3, 2, 0, 1], '6+0': [3, 3, 0, 0] };
+  Object.keys(ext).forEach(function (c) {
+    var km = c.split('+').map(Number);
+    var e = Calcul.piecesWSSUnico(km[0], km[1], 'ext'), i = Calcul.piecesWSSUnico(km[0], km[1], 'int');
+    if (e.slice(0, 2).join() !== ext[c].join() || e[2] || e[3]) ko.push('ext ' + c + ' : ' + e);
+    if (i.join() !== int[c].join()) ko.push('int ' + c + ' : ' + i + ' au lieu de ' + int[c]);
+  });
+  var r = Calcul.calculer({ gamme: 'unico', corps: '50', sens: 'ext', gauche: 3, droite: 1, largeur: 4000, hauteur: 2165, remplissage: '24' }, dataU);
+  var q = {}; r.fermeture.lignes.forEach(function (l) { q[l.ref] = l.qte; });
+  if (q['F19.3987.41'] !== 3 || q['F19.3985.41'] !== 2) ko.push('Unico 50 ext 3+1 : ' + JSON.stringify(q));
+  var r2 = Calcul.calculer({ gamme: 'unico', corps: '50', sens: 'ext', gauche: 3, droite: 1, largeur: 4000, hauteur: 2165, remplissage: '24', wss: false }, dataU);
+  if (r2.fermeture.lignes.some(function (l) { return l.groupe === 'Pièces WSS (option)'; })) ko.push('option WSS décochée ignorée');
+  if (ko.length) { echecsU++; console.log('✗ WSS Unico : ' + ko.join(' ; ')); }
+  else console.log('Pièces WSS Unico : 24 configurations « Le repliable » conformes (ext. / int.), option décochable');
 })();
 console.log('Unico : ' + (echecsU ? echecsU + ' écart(s)' : comparees + ' positions du dossier Forster Pro, ' + controlesU + ' contrôles OK'));
 process.exit(res.echecs || echecsExport || echecsFmf || echecs100 || echecsFerm || echecsPcl || echecs20 || echecsU || echecsNomen || echecsXG || echecsTrait ? 1 : 0);

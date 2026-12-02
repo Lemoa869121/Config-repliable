@@ -8,31 +8,173 @@
     "50": {
       "libelle": "Ferrure Unico 50 (serrure 3 points FFR018FND)",
       "articles": [
-        { "ref": "FFR018FND", "designation": "SERRURE 3PTS UNICO PENE 1/2 TOUR TETIERE FILANTE", "fixe": 1, "groupe": "Serrure" },
-        { "ref": "FFR019FND", "designation": "KIT N°1 (POIGNEE) POUR SERRURE FFR018FND", "fixe": 1, "groupe": "Serrure", "remarque": "Consigne Forster du 02/12/2026 : avec FFR018FND, kit FFR019FND et non 907350 / 907353 (incompatibles) ; quantité 1 comme en Presto" },
-        { "ref": "987010", "designation": "PLAQUE DE GUIDAGE 10 MM HAUTE", "parPaire": 1, "groupe": "Verrouillage des vantaux" },
-        { "ref": "987011", "designation": "PLAQUE DE GUIDAGE 10 MM BAS", "parPaire": 1, "groupe": "Verrouillage des vantaux" },
-        { "ref": "987072", "designation": "ATTACHE DE GUIDAGE", "parPaire": 3, "groupe": "Verrouillage des vantaux" },
-        { "ref": "987454", "designation": "SERRURE A VERROUILLAGE", "parPaire": 1, "groupe": "Verrouillage des vantaux" },
-        { "ref": "987702", "designation": "GARNITURE DE CREMONE A ENCASTRER", "parPaire": 1, "groupe": "Verrouillage des vantaux" },
-        { "ref": "987081", "designation": "PLAQUE DE FIXATION RC/E30/EW30", "parPaire": 2, "groupe": "Verrouillage des vantaux" }
+        {
+          "ref": "FFR018FND",
+          "designation": "SERRURE 3PTS UNICO PENE 1/2 TOUR TETIERE FILANTE",
+          "fixe": 1,
+          "groupe": "Serrure"
+        },
+        {
+          "ref": "FFR019FND",
+          "designation": "KIT N°1 (POIGNEE) POUR SERRURE FFR018FND",
+          "fixe": 1,
+          "groupe": "Serrure",
+          "remarque": "Consigne Forster du 02/12/2026 : avec FFR018FND, kit FFR019FND et non 907350 / 907353 (incompatibles) ; quantité 1 comme en Presto"
+        },
+        {
+          "ref": "987010",
+          "designation": "PLAQUE DE GUIDAGE 10 MM HAUTE",
+          "parPaire": 1,
+          "groupe": "Verrouillage des vantaux"
+        },
+        {
+          "ref": "987011",
+          "designation": "PLAQUE DE GUIDAGE 10 MM BAS",
+          "parPaire": 1,
+          "groupe": "Verrouillage des vantaux"
+        },
+        {
+          "ref": "987072",
+          "designation": "ATTACHE DE GUIDAGE",
+          "parPaire": 3,
+          "groupe": "Verrouillage des vantaux"
+        },
+        {
+          "ref": "987454",
+          "designation": "SERRURE A VERROUILLAGE",
+          "parPaire": 1,
+          "groupe": "Verrouillage des vantaux"
+        },
+        {
+          "ref": "987702",
+          "designation": "GARNITURE DE CREMONE A ENCASTRER",
+          "parPaire": 1,
+          "groupe": "Verrouillage des vantaux"
+        },
+        {
+          "ref": "987081",
+          "designation": "PLAQUE DE FIXATION RC/E30/EW30",
+          "parPaire": 2,
+          "groupe": "Verrouillage des vantaux"
+        }
       ]
     },
     "30": {
       "libelle": "Ferrure Unico 30 (serrure 987499)",
       "articles": [
-        { "ref": "987499", "designation": "SERRURE A MORTAISER SIMPLE, PC", "fixe": 1, "groupe": "Serrure" },
-        { "ref": "907327", "designation": "POIGNEE INOX, RONDE", "fixe": 2, "groupe": "Serrure" },
-        { "ref": "907337", "designation": "ROSACE POUR PZ, EN INOX BROSSE", "fixe": 2, "groupe": "Serrure" },
-        { "ref": "987009", "designation": "GACHE", "fixe": 1, "groupe": "Serrure" },
-        { "ref": "987071", "designation": "ATTACHE", "fixe": 4, "parPaire": 2, "groupe": "Verrouillage des vantaux", "aConfirmer": "relevé sur 2 positions seulement (6 pour 2+1, 12 pour 8+1) : 4 + 2 × P ou n + 3, à confirmer" },
-        { "ref": "XA00001", "designation": "WSS 07.344.0000.426", "parPaire": 1, "groupe": "Verrouillage des vantaux", "aConfirmer": "référence provisoire du dossier" },
-        { "ref": "XA00002", "designation": "WSS 10.763.0003.505", "parPaire": 2, "groupe": "Verrouillage des vantaux", "aConfirmer": "référence provisoire du dossier" },
-        { "ref": "XA00003", "designation": "WSS 02.242.1225.112", "parPaire": 1, "groupe": "Verrouillage des vantaux", "aConfirmer": "référence provisoire du dossier" },
-        { "ref": "XA00004", "designation": "WSS 02.820.1120.010", "parPaire": 1, "groupe": "Verrouillage des vantaux", "aConfirmer": "référence provisoire du dossier" },
-        { "ref": "XA00005", "designation": "WSS 07.210.2000.010", "parPaire": 2, "groupe": "Verrouillage des vantaux", "aConfirmer": "référence provisoire du dossier" }
+        {
+          "ref": "987499",
+          "designation": "SERRURE A MORTAISER SIMPLE, PC",
+          "fixe": 1,
+          "groupe": "Serrure"
+        },
+        {
+          "ref": "907327",
+          "designation": "POIGNEE INOX, RONDE",
+          "fixe": 2,
+          "groupe": "Serrure"
+        },
+        {
+          "ref": "907337",
+          "designation": "ROSACE POUR PZ, EN INOX BROSSE",
+          "fixe": 2,
+          "groupe": "Serrure"
+        },
+        {
+          "ref": "987009",
+          "designation": "GACHE",
+          "fixe": 1,
+          "groupe": "Serrure"
+        },
+        {
+          "ref": "987071",
+          "designation": "ATTACHE",
+          "fixe": 4,
+          "parPaire": 2,
+          "groupe": "Verrouillage des vantaux",
+          "aConfirmer": "relevé sur 2 positions seulement (6 pour 2+1, 12 pour 8+1) : 4 + 2 × P ou n + 3, à confirmer"
+        },
+        {
+          "ref": "XA00001",
+          "designation": "WSS 07.344.0000.426",
+          "parPaire": 1,
+          "groupe": "Verrouillage des vantaux",
+          "aConfirmer": "référence provisoire du dossier"
+        },
+        {
+          "ref": "XA00002",
+          "designation": "WSS 10.763.0003.505",
+          "parPaire": 2,
+          "groupe": "Verrouillage des vantaux",
+          "aConfirmer": "référence provisoire du dossier"
+        },
+        {
+          "ref": "XA00003",
+          "designation": "WSS 02.242.1225.112",
+          "parPaire": 1,
+          "groupe": "Verrouillage des vantaux",
+          "aConfirmer": "référence provisoire du dossier"
+        },
+        {
+          "ref": "XA00004",
+          "designation": "WSS 02.820.1120.010",
+          "parPaire": 1,
+          "groupe": "Verrouillage des vantaux",
+          "aConfirmer": "référence provisoire du dossier"
+        },
+        {
+          "ref": "XA00005",
+          "designation": "WSS 07.210.2000.010",
+          "parPaire": 2,
+          "groupe": "Verrouillage des vantaux",
+          "aConfirmer": "référence provisoire du dossier"
+        }
       ]
     }
   },
-  "ferrureParCorps": { "50": "50", "30": "30", "50+30": "50" }
+  "ferrureParCorps": {
+    "50": "50",
+    "30": "30",
+    "50+30": "50"
+  },
+  "wss": {
+    "source": "Forster « Le repliable » (forster unico), nomenclature quincaillerie p. 15 (extérieur) et p. 17 (intérieur), colonnes « Optionnel » – fourni le 02/12/2026",
+    "remarque": "Formules retrouvant les 12 configurations des deux tableaux (2+0 à 6+0). Hors tableau : mêmes formules, à confirmer. Colonne « forster Standard Schloss » (ext.) et 987454 (int.) non reprises : serrure FFR018FND et 987454 déjà dans la ferrure. 02.820.11.20.010 (en italique sous 02.242.1225.112) non repris : variante.",
+    "corps": [
+      "50",
+      "50+30"
+    ],
+    "articles": [
+      {
+        "ref": "F19.3987.41",
+        "designation": "FFR.067F.ND.A – WSS 02.242.1225.112",
+        "regle": {
+          "ext": "demiSuperieurParCote",
+          "int": "demiSuperieurTotal"
+        }
+      },
+      {
+        "ref": "F19.3985.41",
+        "designation": "FFR.065F.ND.A – WSS 07.344.0000.426",
+        "regle": {
+          "ext": "demiInferieurTotal",
+          "int": "pairesParCote"
+        }
+      },
+      {
+        "ref": "WSS 01.333.2000",
+        "designation": "VERROU WSS 01.333.2000 – DIN L (+ 2 caches de têtière 990936)",
+        "regle": {
+          "int": "verrouDinL"
+        }
+      },
+      {
+        "ref": "WSS 01.332.2000",
+        "designation": "VERROU WSS 01.332.2000 – DIN R (+ 2 caches de têtière 990936)",
+        "regle": {
+          "int": "verrouDinR"
+        }
+      }
+    ]
+  }
 }
