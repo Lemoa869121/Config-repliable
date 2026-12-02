@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <rect width="512" height="512" rx="96" fill="#003C75"/>
+  <!-- Rail -->
+  <rect x="88" y="112" width="336" height="20" rx="4" fill="#FFFFFF"/>
+  <!-- Vantaux repliés en accordéon -->
+  <g fill="#FFFFFF" stroke="#003C75" stroke-width="6" stroke-linejoin="round">
+    <polygon points="96,148 176,170 176,394 96,416"/>
+    <polygon points="176,170 256,148 256,416 176,394"/>
+    <polygon points="256,148 336,170 336,394 256,416"/>
+  </g>
+  <g fill="#9EC3E6">
+    <polygon points="112,170 160,183 160,381 112,394"/>
+    <polygon points="192,183 240,170 240,394 192,381"/>
+    <polygon points="272,170 320,183 320,381 272,394"/>
+  </g>
+  <!-- Vantail fermé + flèche de repli -->
+  <rect x="352" y="148" width="64" height="268" fill="#FFFFFF"/>
+  <rect x="364" y="164" width="40" height="236" fill="#9EC3E6"/>
+  <path d="M400 446 L292 446" stroke="#F28C00" stroke-width="22" stroke-linecap="round"/>
+  <path d="M318 422 L288 446 L318 470" fill="none" stroke="#F28C00" stroke-width="22" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

@@ -41,6 +41,9 @@ h1, h2, h3 { font-weight: 600; margin: 0; }
 .entete img { height: 26px; display: block; }
 .entete .filet { width: 1px; height: 26px; background: #fff; opacity: .8; }
 .entete .nom-appli { font-weight: 500; font-size: 18px; letter-spacing: .2px; }
+.entete .installer { margin-left: auto; background: #fff; color: #003C75; border: 0; border-radius: 4px; padding: 6px 14px;
+  font: inherit; font-weight: 500; font-size: 14px; cursor: pointer; }
+.entete .installer[hidden] { display: none; }
 
 /* Mise en page */
 .mise-en-page { display: grid; grid-template-columns: 340px 1fr; flex: 1; }
@@ -128,6 +131,7 @@ tr.sous-titre td { background: #f4f6f9; font-weight: 500; color: var(--fo-blue);
   .panneau, .actions, .pied a, #btnReinit { display: none !important; }
   .mise-en-page { display: block; }
   .resultat { padding: 0; }
+  .entete .installer { display: none; }
   .entete, .bandeau, th, tr.sous-titre td { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
   th, td { padding: 3px 6px; }
 }

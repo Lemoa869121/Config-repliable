@@ -23,7 +23,12 @@ Aucun prix n'est stocké dans le dépôt (dépôt public).
 
 ## Utilisation
 
-- En ligne : `https://lemoa869121.github.io/Config-repliable/` (après activation de GitHub Pages).
+- En ligne : `https://lemoa869121.github.io/Config-repliable/`.
+- **Application installable** (Edge / Chrome sous Windows, Android) : ouvrir l'adresse ci-dessus puis cliquer
+  sur « Installer » dans le bandeau (ou l'icône d'installation de la barre d'adresse). L'appli s'ouvre ensuite
+  depuis le menu Démarrer, fonctionne hors connexion et se met à jour toute seule (service worker « réseau d'abord »).
+- Publication : chaque push sur `main` lance `.github/workflows/pages.yml` (tests, puis mise en ligne).
+  Réglage à faire une fois : Settings > Pages > Source = **GitHub Actions**.
 - En local :
 
 ```bash
@@ -40,6 +45,8 @@ Un double-clic sur `index.html` ne fonctionne pas : le navigateur bloque la lect
 | Fichier | Rôle |
 |---|---|
 | `index.html` | Application |
+| `manifest.webmanifest`, `sw.js`, `js/pwa.js`, `icones/` | Application installable (id `/Config-repliable/`, cache `config-repliable-v1` à incrémenter si la liste des fichiers change) |
+| `.github/workflows/pages.yml` | Publication GitHub Pages après les tests |
 | `css/style.css` | Charte graphique Forster (Faktum, couleurs, logo) |
 | `js/calcul.js` | Moteur de calcul (fonctions pures, aussi utilisable sous Node) |
 | `js/app.js` | Formulaire, schéma, tableaux, impression, copie, export CSV |
