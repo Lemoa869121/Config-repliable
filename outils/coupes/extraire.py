@@ -23,7 +23,8 @@ def clip(p, q, x0, y0, x1, y1):
                 t1 = min(t1, r)
     return (ax + t0 * dx, ay + t0 * dy), (ax + t1 * dx, ay + t1 * dy)
 
-def noeud(segs, sens, a0, a1, d0, d1, dref):
+def noeud(segs, sens, a0, a1, d0, d1, dref, echelle=5):
+    Ke = 25.4 / 72 * echelle
     """sens 'h' : coupe horizontale (u = x page, v = y page) ; 'v' : coupe verticale (u = y page, v = x page)."""
     if sens == 'h': x0, y0, x1, y1 = a0, d0, a1, d1
     else: x0, y0, x1, y1 = d0, a0, d1, a1
@@ -63,7 +64,7 @@ def noeud(segs, sens, a0, a1, d0, d1, dref):
         polys.append(chaine)
     def uv(p):
         x, y = p
-        return ((x - a0) * K, (y - dref) * K) if sens == 'h' else ((y - a0) * K, (x - dref) * K)
+        return ((x - a0) * Ke, (y - dref) * Ke) if sens == 'h' else ((y - a0) * Ke, (x - dref) * Ke)
     def dp(pts, eps=0.08):
         """Douglas-Peucker (mm)."""
         if len(pts) < 3: return pts
@@ -87,7 +88,7 @@ def noeud(segs, sens, a0, a1, d0, d1, dref):
             if a != b: rel.append('%g %g' % ((b[0] - a[0]) / 10, (b[1] - a[1]) / 10))
         if not rel: continue
         d.append(out[0] + 'l' + ' '.join(rel))
-    return {'longueur': round((a1 - a0) * K, 2), 'd': ''.join(d)}
+    return {'longueur': round((a1 - a0) * Ke, 2), 'd': ''.join(d)}
 
 if __name__ == '__main__':
     xg = json.load(open('/tmp/coupes/xg.json'))

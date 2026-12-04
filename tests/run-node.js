@@ -340,8 +340,8 @@ var echecsTrait = 0;
       var sym = c.replace(/^mur-g/, 'mur-X').replace(/^mur-d/, 'mur-g').replace(/^mur-X/, 'mur-d')
         .replace(/^jambage-g/, 'jambage-X').replace(/^jambage-d/, 'jambage-g').replace(/^jambage-X/, 'jambage-d')
         .replace(/^jonction-([TZ])([TZ])$/, 'jonction-$2$1');
-      // Jambage Unico (04/12/2026) : pas encore de plan avec coupe → l'appli affiche « dessin manquant »
-      if (/^unico/.test(cle) && /^jambage/.test(c)) return;
+      // Jambage Unico : coupe int. relevée sur KDI-UNR I 2+0 ; pas encore de plan ext. → « dessin manquant »
+      if (/^unico/.test(cle) && sens === 'ext' && /^jambage/.test(c)) return;
       if (!H[c] && !H[sym]) ko.push(cle + ' ' + sens + ' ' + k + '+' + m + ' : ' + c);
     });
     if (!j[sens].verticale.haut || !j[sens].verticale.bas) ko.push(cle + ' ' + sens + ' verticale');
@@ -503,11 +503,23 @@ function arrondi2(x) { return Math.round(x * 100) / 100; }
     var lig = ExportExcel.lignesImport(r).filter(function (l) { return l.article === t[2]; })[0];
     if (!lig || lig.emplacement !== 'Right') ko.push(t[0] + ' export ' + JSON.stringify(lig));
   });
+  // Unico 50+30 : version 50 à la place du profil serrure (Lv = (L − 115) / n + 20, axe 60, traverse haute normale)
+  var r5 = Calcul.calculer({ gamme: 'unico', corps: '50+30', sens: 'int', gauche: 4, droite: 0, largeur: 3000, hauteur: 2500, remplissage: '24' }, dataU);
+  if (!r5.ok) ko.push('50+30 : ' + r5.erreurs);
+  else {
+    var m5 = r5.pieces.filter(function (p) { return p.ref === '531751'; });
+    if (r5.cotes.Lv !== 741.3 && r5.cotes.Lv !== 741.25) ko.push('50+30 Lv ' + r5.cotes.Lv);
+    if (m5.length !== 1 || m5[0].longueur !== 2463.5 || m5[0].vantail !== 4) ko.push('50+30 montant ' + JSON.stringify(m5));
+    if (r5.pieces.filter(function (p) { return p.ref === '531750Z' && p.longueur === 2500; }).length !== 1) ko.push('50+30 jambage fixe');
+    if (r5.pieces.some(function (p) { return p.ref === '533752' || p.ref === '533753'; })) ko.push('50+30 profil serrure présent');
+    if (r5.pieces.some(function (p) { return /vantail serrure/.test(p.element); })) ko.push('50+30 traverse haute + 10');
+    if (r5.cotes.axes[3] - r5.cotes.axes[2] !== 80) ko.push('50+30 axes ' + r5.cotes.axes.join(' '));
+  }
   var r3 = Calcul.calculer({ gamme: 'unico', corps: '50', sens: 'int', gauche: 3, droite: 0, largeur: 3000, hauteur: 2500, remplissage: '24' }, dataU);
   if (r3.jambage) ko.push('3+0 impair avec jambage');
-  controlesU += 15;
+  controlesU += 21;
   if (ko.length) { echecsU++; console.log('✗ Unico jambage : ' + ko.join(' ; ')); }
-  else console.log('Unico n + 0 pair : jambage fixe 531750Z / 531730Z conforme (50 et 30)');
+  else console.log('Unico n + 0 pair : jambage fixe 531750Z / 531730Z conforme (50, 30 et 50+30 version 50)');
 })();
 console.log('Unico : ' + (echecsU ? echecsU + ' écart(s)' : comparees + ' positions du dossier Forster Pro, ' + controlesU + ' contrôles OK'));
 process.exit(res.echecs || echecsExport || echecsFmf || echecs100 || echecsFerm || echecsPcl || echecs20 || echecsU || echecsNomen || echecsXG || echecsTrait ? 1 : 0);

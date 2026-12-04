@@ -14,7 +14,7 @@ Fonctionnement :
 - `construire.py` nomme chaque nœud d'après la répartition calculée par `js/calcul.js` (lettres T / Z des montants, « 5 » = profil
   serrure en 50, jambage) et l'enregistre par gamme-corps et par sens. Les traverses (même dessin dans les deux sens) viennent de
   XG61202A (Presto 50) et UP (Unico).
-- Coordonnées en mm réels (plans au 1:5), u le long de la coupe, v profondeur depuis l'axe du verre ; tracés simplifiés
+- Coordonnées en mm réels (plans au 1:5 ; échelle réglable : `ECHELLES` dans construire.py, ex. KDI-UNR I 2+0 au 1:7), u le long de la coupe, v profondeur depuis l'axe du verre ; tracés simplifiés
   (Douglas-Peucker 0,08 mm) et chaînés.
 
 Sources (02/12/2026) : KDI-PRR (Presto 50 ext. / int., corps 20 ext., corps 20/50 int.), KDI-UNR (Unico 50 ext. / int.),

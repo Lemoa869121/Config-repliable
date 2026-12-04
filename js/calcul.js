@@ -549,7 +549,8 @@
    * Le dernier vantail reçoit un montant 32851 (H − 70) et un tube RR50502 (H) remplace le dormant.
    * Lv = (L − 120) / n + 30 ; cote d'axe côté jambage Lv + 35. Relevé sur l'objet XG61202A (4+0).
    * Unico (consigne du 04/12/2026) : dernier montant 531751 (50) / 531731 (30) de hauteur Hv, jeu de 20 / 30 mm,
-   * jambage fixe 531750Z / 531730Z de hauteur H ; Lv = (L − 135) / n + 20 (50) ou (L − 105) / n + 20 (30). */
+   * jambage fixe 531750Z / 531730Z de hauteur H ; Lv = (L − 135) / n + 20 (50) ou (L − 105) / n + 20 (30).
+   * Unico 50+30 : version 50 (531751 + jeu 20 + 531750Z) à la place du profil serrure, Lv = (L − 115) / n + 20. */
   function jambage(cfg, corps) {
     var j = corps.jambage, k = cfg.gauche, m = cfg.droite, n = k + m;
     if (!j || n < 2 || n % 2 !== 0 || (k !== 0 && m !== 0)) return null;
@@ -637,7 +638,10 @@
       // Unico 50+30 : remplissage, traverse basse et parcloses horizontales du vantail serrure réduits de 20 mm
       var red = serrureIci ? (corps.profilSerrure.reductionRemplissage || 0) : 0;
       largeursVantaux.push(Lvv); reductionsRemplissage.push(red);
-      if (serrureIci && corps.profilSerrure.ajoutTraverseHaute) {
+      // Unico 50+30 n + 0 pair : le montant de jambage 531751 (coupé 90°) remplace le profil serrure,
+      // la traverse haute reste donc à Lv en coupe normale (pas de + 10 / 149°)
+      var jambageIci = jb && jb.vantail === v;
+      if (serrureIci && corps.profilSerrure.ajoutTraverseHaute && !jambageIci) {
         ajouter('profil', art[profilTraverseHaute], Lvv + corps.profilSerrure.ajoutTraverseHaute, corps.profilSerrure.coupeTraverseHaute,
           'Traverse haute (vantail serrure)', v);
       } else {

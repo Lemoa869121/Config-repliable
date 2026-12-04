@@ -12,7 +12,7 @@ def lignes(segs, orient, lmin=12):
             if orient == 'v' and abs(x1 - x2) < 0.01 and abs(y2 - y1) >= lmin:
                 out.append((round(x1, 2), min(y1, y2), max(y1, y2)))
     return out
-def verres(segs, orient, epaisseurs=(5.12, 5.16, 13.58, 13.6), tol=0.12):
+def verres(segs, orient, epaisseurs=(5.12, 5.16, 13.58, 13.6, 9.7), tol=0.12):
     L = lignes(segs, orient)
     par = {}
     for c, a, b in L: par.setdefault(c, []).append((a, b))

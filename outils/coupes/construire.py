@@ -38,7 +38,9 @@ PAGES = [  # fichier, gamme, corps, sens, k, m, source
     ('prr10', 'presto', '20-50', 'int', 3, 3, 'KDI-PRR I 3+3 corps 20 / 50'),
     ('unr1', 'unico', '50', 'ext', 2, 1, 'KDI-UNR A 2+1'), ('unr3', 'unico', '50', 'int', 3, 0, 'KDI-UNR I 3'),
     ('unr4', 'unico', '50', 'int', 5, 1, 'KDI-UNR I 5+1'),
+    ('ui20', 'unico', '50', 'int', 2, 0, 'KDI-UNR I 2+0 (jambage 531751 / 531750Z, plan au 1:7)'),
 ]
+ECHELLES = {'ui20': 7}
 res = {'version': 2,
        'source': 'Plans Forster Pro (02/12/2026) : KDI-PRR (Presto), KDI-UNR (Unico), UP (Unico 50 / 30, traverses), XG61202A (traverses Presto). Extraction : outils/coupes/.',
        'unite': "mm réels ; u le long de la coupe, v profondeur depuis l'axe du verre ; nœuds découpés au milieu des coupures du verre",
@@ -49,7 +51,7 @@ def jeu(g, c):
 for f, g, c, sens, k, m, src in PAGES:
     segs = json.load(open('%s/%s.json' % (C2, f)))
     J = jeu(g, c); J['sources'].append(src)
-    h = decouper(segs, 'h', COUPURES.get(f, ())); cles = cles_h(k, m, sens, g, c)
+    h = decouper(segs, 'h', COUPURES.get(f, ()), ECHELLES.get(f, 5)); cles = cles_h(k, m, sens, g, c)
     assert len(cles) == len(h['noeuds']), (f, cles, len(h['noeuds']))
     for cle, nd in zip(cles, h['noeuds']):
         if (f, cle) in IGNORER: continue
@@ -58,7 +60,7 @@ for f, g, c, sens, k, m, src in PAGES:
             if abs(dst[cle]['longueur'] - nd['longueur']) > 1.5: journal.append('écart %s %s %s : %.1f / %.1f' % (f, sens, cle, dst[cle]['longueur'], nd['longueur']))
             continue
         nd['source'] = src; dst[cle] = nd
-    v = decouper(segs, 'v')
+    v = decouper(segs, 'v', (), ECHELLES.get(f, 5))
     assert len(v['noeuds']) == 2, (f, len(v['noeuds']))
     for cle, nd in zip(('haut', 'bas'), v['noeuds']):
         if cle not in J[sens]['verticale']: nd['source'] = src; J[sens]['verticale'][cle] = nd

@@ -1,7 +1,7 @@
 /* Service worker de Config Repliable : rend l'application installable et l'ouvre même hors connexion.
    Stratégie « réseau d'abord » : en ligne, toujours la dernière version publiée (données comprises) ;
    hors ligne, la dernière copie gardée. Incrémenter CACHE si la liste des fichiers change. */
-const CACHE = 'config-repliable-v5';
+const CACHE = 'config-repliable-v6';
 const FICHIERS = [
   './', 'index.html', 'manifest.webmanifest', 'css/style.css',
   'js/calcul.js', 'js/modele-import-excel.js', 'js/export-excel.js', 'js/app.js', 'js/pwa.js',

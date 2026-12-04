@@ -46,7 +46,7 @@ def etendue(segs, orient, d0, d1, lo, hi, lmax=45):
             vals += ys
     return min(vals), max(vals)
 
-def decouper(segs, orient, coupuresEnPlus=()):
+def decouper(segs, orient, coupuresEnPlus=(), echelle=5):
     g = verres(segs, orient)
     groupes = {}
     for c1, c2, a, b in g: groupes.setdefault((c1, c2), []).append((a, b))
@@ -59,8 +59,8 @@ def decouper(segs, orient, coupuresEnPlus=()):
     coupures = [(iv[i][1] + iv[i + 1][0]) / 2 for i in range(len(iv) - 1) if iv[i + 1][0] - iv[i][1] < 4]
     bornes = [e0 - 0.5] + sorted(coupures + list(coupuresEnPlus)) + [e1 + 0.5]
     sens = 'h' if orient == 'h' else 'v'
-    noeuds = [noeud(segs, sens, bornes[i], bornes[i + 1], d0 - 0.6, d1 + 0.6, c) for i in range(len(bornes) - 1)]
-    return {'axe': c, 'bande': (d0, d1), 'bornes': bornes, 'noeuds': noeuds, 'epaisseurVerre': round((c2 - c1) * K, 1)}
+    noeuds = [noeud(segs, sens, bornes[i], bornes[i + 1], d0 - 0.6, d1 + 0.6, c, echelle) for i in range(len(bornes) - 1)]
+    return {'axe': c, 'bande': (d0, d1), 'bornes': bornes, 'noeuds': noeuds, 'epaisseurVerre': round((c2 - c1) * 25.4 / 72 * echelle, 1)}
 
 if __name__ == '__main__':
     segs = json.load(open(sys.argv[1]))

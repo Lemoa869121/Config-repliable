@@ -228,6 +228,23 @@
           "985304": -20
         }
       },
+      "jambage": {
+        "source": "Consigne Forster du 04/12/2026 : Unico 50+30 n + 0 pair = version 50 (531751 + jeu 20 + 531750Z). Hauteur du montant Hv (H − 36,5) et largeurs déduites, à confirmer sur un premier dossier Forster Pro.",
+        "profil": {
+          "ref": "531751",
+          "designation": "UNICO MONTANT DE JAMBAGE 531.751"
+        },
+        "tube": {
+          "ref": "531750Z",
+          "designation": "UNICO JAMBAGE FIXE 531.750Z"
+        },
+        "familleTube": "profil",
+        "libelleTube": "Jambage fixe",
+        "largeurTube": 50,
+        "deductionHauteur": 36.5,
+        "dormantLargeur": 115,
+        "axeExtreme": 60
+      },
       "traverses": {
         "531752": {
           "ref": "531752",
