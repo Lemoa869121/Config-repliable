@@ -17,7 +17,9 @@
   /* ---------- Din de chaque vantail ----------
    * Extérieur (A 3+2 = L R L R R confirmé le 10/11/2026) : alternance L, R, L… depuis la gauche ;
    *   s'il y a au moins un vantail à droite, le dernier vantail est toujours R ; tout à droite : miroir.
-   * Intérieur : groupe gauche depuis le mur L, R, L… ; groupe droit depuis le mur R, L, R… ; puis tout inversé.
+   * Intérieur : groupe gauche depuis le mur L, R, L… ; groupe droit depuis le mur R, L, R… ; puis tout inversé
+   *   (Unico I 2+2 EZZSG = R L R L, conforme).
+   * Extérieur, porte paire des deux côtés (2+2, 2+4…) : groupe gauche L, groupe droit R (XG60330A, A 2+2 = L L R R).
    */
   function dinVantaux(k, m, sens) {
     var res = [], i, n = k + m;
@@ -27,6 +29,11 @@
       var droite = [];
       for (i = 0; i < m; i++) droite.push(i % 2 === 0 ? 'R' : 'L');
       return res.concat(droite.reverse()).map(inv);
+    }
+    // Porte paire des deux côtés (XG60330A, Presto A 2+2 = L L R R) : groupe gauche en L, groupe droit en R
+    if (k >= 2 && m >= 2 && k % 2 === 0 && m % 2 === 0) {
+      for (i = 0; i < n; i++) res.push(i < k ? 'L' : 'R');
+      return res;
     }
     if (k === 0) return dinVantaux(m, 0, 'ext').reverse().map(inv);
     for (i = 0; i < n; i++) res.push(i % 2 === 0 ? 'L' : 'R');
@@ -105,8 +112,23 @@
   }
 
   /* Profil (T ou Z) des montants gauche / droit de chaque vantail */
-  function montantsVantaux(k, m, sens) {
+  function montantsVantaux(k, m, sens, paire) {
+    if (paire && k >= 2 && m >= 2 && k % 2 === 0 && m % 2 === 0) return montantsPaire(k, m, sens);
     return sens === 'int' ? montantsInterieur(k, m) : montantsExterieur(k, m);
+  }
+
+  /* Porte paire des deux côtés (2+2, 2+4, 4+4…) : deux portes n + 0 qui se rencontrent au centre.
+   * Chaque groupe depuis son mur : ZZ, TT, ZZ… ; montants contre le dormant en Z (int.) ou en T (ext.).
+   * Relevé sur XG60330A (Presto A 2+2 : TZ | T· | ·T | ZT) et EZZSG (Unico I 2+2 : ZZ | T· | ·T | ZZ),
+   * les deux montants du centre (·) étant des montants de jambage (32851 / 531751). */
+  function montantsPaire(k, m, sens) {
+    var v = [], i, a;
+    for (i = 0; i < k; i++) { a = i % 2 === 0 ? 'Z' : 'T'; v.push({ g: a, d: a }); }
+    var droite = [];
+    for (i = 0; i < m; i++) { a = i % 2 === 0 ? 'Z' : 'T'; droite.push({ g: a, d: a }); }
+    v = v.concat(droite.reverse());
+    if (sens !== 'int') { v[0].g = 'T'; v[v.length - 1].d = 'T'; }
+    return v;
   }
 
   /* ---------- Coupe d'une pièce trop longue sur les axes des vantaux ---------- */
@@ -559,6 +581,17 @@
       deductionHauteur: j.deductionHauteur, dormantLargeur: j.dormantLargeur, axeExtreme: j.axeExtreme };
   }
 
+  /* ---------- Centre d'une porte paire des deux côtés (04/12/2026) ----------
+   * Presto 50 (XG60330A) : 32851 + 32851 à H − 70, vantaux du centre 10 mm plus étroits, Lv inchangé.
+   * Unico 50 (EZZSG) : 531751 + 531751 à H − 70, jeu de 10 mm, vantaux égaux Lv = (L − D − 10)/n + 20. */
+  function centrePaire(cfg, corps) {
+    var p = corps.paire, k = cfg.gauche, m = cfg.droite;
+    if (!p || k < 2 || m < 2 || k % 2 !== 0 || m % 2 !== 0) return null;
+    var verifiee = ((p.verifiees || {})[cfg.sens] || []).some(function (x) { return x[0] === k && x[1] === m; });
+    return { vantaux: [k, k + 1], profil: p.profil, deductionHauteur: p.deductionHauteur, jeuCentre: p.jeuCentre || 0,
+      reductionCentre: p.reductionCentre || 0, verifiee: verifiee, source: p.source };
+  }
+
   /* ---------- Calcul complet ---------- */
   function calculer(cfg, data) {
     var ctl = controler(cfg, data);
@@ -583,7 +616,8 @@
     // Presto n + 0 pair (4+0, 6+0… et 0+4…) : pas de dormant côté fermeture, jambage 32851 sur le dernier vantail
     // et tube RR50502 (objet XG61202A, Forster le 02/12/2026 : « cas standard de vantaux égaux »).
     var jb = jambage(cfg, corps);
-    var LvBrut = (L - (jb ? jb.dormantLargeur : c.dormantLargeur)) / n + c.recouvrementOuvrant;
+    var pc = centrePaire(cfg, corps);
+    var LvBrut = (L - (jb ? jb.dormantLargeur : c.dormantLargeur) - (pc ? pc.jeuCentre : 0)) / n + c.recouvrementOuvrant;
     var Lv = arrondi(LvBrut, 1);
     var LvNominal = arrondi((L - c.dormantLargeur) / n + c.recouvrementOuvrant, 1); // joint de battue
     var Hv = arrondi(H - c.dormantHauteur, 1);
@@ -594,10 +628,15 @@
       var coteJambage = jb && ((jb.cote === 'd' && i === n - 1) || (jb.cote === 'g' && i === 0));
       axesBruts.push(LvBrut + (coteJambage ? jb.axeExtreme : ext ? c.axeExtreme : c.axeCourant));
     }
+    // Porte paire : le jeu du centre est partagé entre les deux vantaux du centre (Unico : 735 / 685 / 685 / 735)
+    if (pc) {
+      var ecart = (L - axesBruts.reduce(function (s, x) { return s + x; }, 0)) / 2;
+      axesBruts[pc.vantaux[0] - 1] += ecart; axesBruts[pc.vantaux[1] - 1] += ecart;
+    }
     var axes = axesBruts.map(function (x) { return arrondi(x, 1); });
 
     var din = dinVantaux(k, m, cfg.sens);
-    var montants = montantsVantaux(k, m, cfg.sens);
+    var montants = montantsVantaux(k, m, cfg.sens, !!pc);
     var profilTraverseHaute = cfg.sens === 'int' ? 'Z' : 'T';
 
     var pieces = []; // { famille, ref, designation, longueur, coupe, element, vantail }
@@ -609,6 +648,9 @@
     // Dormant
     var morceauxHaut = decouperSurAxes(axesBruts, barresCfg.longueurUtile);
     var alertes = ctl.alertes.slice();
+    if (pc && !pc.verifiee) alertes.push('Porte paire ' + k + ' + ' + m + ' (' + (cfg.sens === 'int' ? 'int.' : 'ext.') +
+      ') : règle du centre (' + pc.profil.ref + ' face à face) étendue depuis ' + (unico ? 'l\'objet EZZSG (Unico I 2+2)' : 'l\'objet XG60330A (Presto A 2+2)') +
+      ', à contrôler sur un dossier Forster Pro.');
     if (!morceauxHaut) {
       morceauxHaut = [L];
       alertes.push('Le dormant haut ne peut pas être coupé sur un axe de vantail en morceaux de ' +
@@ -633,10 +675,14 @@
     var champs = champsVitres(cfg, corps, Hv);
     var largeursVantaux = [], reductionsRemplissage = [];
     for (var v = 1; v <= n; v++) {
-      var serrureIci = ps && ps.vantail === v;
+      var centreIci = pc && pc.vantaux.indexOf(v) >= 0 ? (v === pc.vantaux[0] ? 'd' : 'g') : null;
+      // Porte paire : le montant de jambage du centre remplace le profil serrure (Unico 50+30)
+      var serrureIci = ps && ps.vantail === v && !centreIci;
       var Lvv = serrureIci ? Lv - (corps.profilSerrure.reductionLargeurVantail || 0) : Lv;
+      if (centreIci) Lvv = arrondi(Lv - pc.reductionCentre, 1);
       // Unico 50+30 : remplissage, traverse basse et parcloses horizontales du vantail serrure réduits de 20 mm
-      var red = serrureIci ? (corps.profilSerrure.reductionRemplissage || 0) : 0;
+      // (porte paire 50+30 : les deux vantaux du centre ont un montant de 50)
+      var red = serrureIci || (centreIci && unico && corps.profilSerrure) ? (corps.profilSerrure.reductionRemplissage || 0) : 0;
       largeursVantaux.push(Lvv); reductionsRemplissage.push(red);
       // Unico 50+30 n + 0 pair : le montant de jambage 531751 (coupé 90°) remplace le profil serrure,
       // la traverse haute reste donc à Lv en coupe normale (pas de + 10 / 149°)
@@ -651,6 +697,8 @@
         var nom = cote === 'g' ? 'Montant gauche' : 'Montant droit';
         if (jb && jb.vantail === v && jb.cote === cote) {
           ajouter('profil', jb.profil, H - jb.deductionHauteur, '90° / 90°', nom + ' (jambage)', v);
+        } else if (centreIci === cote) {
+          ajouter('profil', pc.profil, H - pc.deductionHauteur, '90° / 90°', nom + ' (centre porte paire)', v);
         } else if (serrureIci && ps.cote === cote) {
           var pS = corps.profilSerrure;
           // Presto 20-50 : montant serrure à la hauteur H ; Unico 50+30 : Hv − 6, coupe 121°
@@ -738,7 +786,8 @@
       var perimVantaux = largeursVantaux.reduce(function (s, lv) { return s + 2 * (lv + Hv); }, 0);
       var ml = function (mm) { return arrondi(mm / 1000, 2); };
       // Vantail serrure en 50 (Unico 50+30) : écarts relevés sur le dossier (985301 + 20 mm, 985304 − 20 mm)
-      var aj = (ps && corps.profilSerrure.ajustementsJoints) || {};
+      var aj0 = (ps && corps.profilSerrure.ajustementsJoints) || {}, fj = pc ? 2 : 1, aj = {};
+      Object.keys(aj0).forEach(function (r) { aj[r] = aj0[r] * fj; });
       var mlVitrage = ml(perimVerres + n * cj.vitrageParVantail);
       var pont = pcl.pontsFeuillure.filter(function (x) { return epaisseur <= x.max; })[0];
       accessoires = [
@@ -801,9 +850,11 @@
       vantaux: din.map(function (d, idx) {
         return { numero: idx + 1, din: d, montantGauche: montants[idx].g, montantDroit: montants[idx].d,
           traverseHaute: profilTraverseHaute, cote: idx < k ? 'gauche' : 'droite',
-          profilSerrure: ps && ps.vantail === idx + 1 ? ps.cote : null };
+          profilSerrure: ps && ps.vantail === idx + 1 && !(pc && pc.vantaux.indexOf(idx + 1) >= 0) ? ps.cote : null,
+          centre: pc ? (idx + 1 === pc.vantaux[0] ? 'd' : idx + 1 === pc.vantaux[1] ? 'g' : null) : null };
       }),
       vantailPrincipal: positionProfilSerrure(k, m),
+      paire: pc ? { vantaux: pc.vantaux, ref: pc.profil.ref, verifiee: pc.verifiee } : null,
       jambage: jb ? { cote: jb.cote, vantail: jb.vantail, largeur: jb.largeurTube, libelle: jb.libelleTube, ref: jb.tube.ref } : null,
       champs: { traverses: champs.traverses.map(function (t) { return { ref: t.ref, vue: t.vue }; }), parcloses: champs.parcloses,
         verres: champs.verres.map(arr), axes: champs.axes, entraxes: champs.entraxes, deductionParcloseVerticale: c.parcloseVerticale },
@@ -823,6 +874,7 @@
     calculer: calculer,
     dinVantaux: dinVantaux,
     montantsVantaux: montantsVantaux,
+    centrePaire: centrePaire,
     decouperSurAxes: decouperSurAxes,
     quincaillerieFMF150: quincaillerieFMF150,
     quincaillerieFMF100: quincaillerieFMF100,

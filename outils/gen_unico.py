@@ -88,16 +88,25 @@ unico['corps']['50+30'] = c30
 presto = json.load(open('/home/claude/config-repliable/data/presto.json'))
 unico['limites'] = presto['limites']
 cv = {s: sorted({tuple(x) for x in presto['configurationsVerifiees'][s]} | set(map(tuple, extra))) for s, extra in
-      {'ext':[(2,1),(8,1)], 'int':[(2,1),(3,0),(3,1),(3,3),(4,1),(5,0),(5,1),(6,1),(7,0),(7,1),(8,1)]}.items()}
+      {'ext':[(2,1),(8,1)], 'int':[(2,1),(2,2),(3,0),(3,1),(3,3),(4,1),(5,0),(5,1),(6,1),(7,0),(7,1),(8,1)]}.items()}
 unico['configurationsVerifiees'] = {s:[list(x) for x in v] for s,v in cv.items()}
 unico['parclosage'] = parclosage
-unico['corps']['50']['jambage'] = {'source': 'Consigne Forster du 04/12/2026 (détail CAO : 531751 + jeu 20 + 531750Z, cotes 50 / 20 / 50 et 70 / 20 / 50)', 'profil': {'ref': '531751', 'designation': 'UNICO MONTANT DE JAMBAGE 531.751'}, 'tube': {'ref': '531750Z', 'designation': 'UNICO JAMBAGE FIXE 531.750Z'}, 'familleTube': 'profil', 'libelleTube': 'Jambage fixe', 'largeurTube': 50, 'deductionHauteur': 56.5, 'dormantLargeur': 135, 'axeExtreme': 60}
+unico['corps']['50']['jambage'] = {'source': 'Consigne Forster du 04/12/2026 (détail CAO : 531751 + jeu 20 + 531750Z, cotes 50 / 20 / 50 et 70 / 20 / 50)', 'profil': {'ref': '531751', 'designation': 'UNICO MONTANT DE JAMBAGE 531.751'}, 'tube': {'ref': '531750Z', 'designation': 'UNICO JAMBAGE FIXE 531.750Z'}, 'familleTube': 'profil', 'libelleTube': 'Jambage fixe', 'largeurTube': 50, 'deductionHauteur': 70, 'dormantLargeur': 135, 'axeExtreme': 60}
 unico['corps']['30']['jambage'] = {'source': 'Consigne Forster du 04/12/2026 (détail CAO : 531731 + jeu 30 + 531730Z, cotes 30 / 30 / 30 et 50 / 30 / 30)', 'profil': {'ref': '531731', 'designation': 'UNICO MONTANT DE JAMBAGE 531.731'}, 'tube': {'ref': '531730Z', 'designation': 'UNICO JAMBAGE FIXE 531.730Z'}, 'familleTube': 'profil', 'libelleTube': 'Jambage fixe', 'largeurTube': 30, 'deductionHauteur': 36.5, 'dormantLargeur': 105, 'axeExtreme': 50}
 # Unico 50+30 n + 0 pair : jambage « version 50 » (consigne du 04/12/2026) à la place du profil serrure 533752 / 533753.
 # Côté jambage = jambage 50 + jeu 20 + 10 (comme en 50) = 80 mm ; côté opposé = dormant 30 (35 mm) -> 115 ; axe 15 + 45 = 60.
 unico['corps']['50+30']['jambage'] = dict(unico['corps']['50']['jambage'],
     source='Consigne Forster du 04/12/2026 : Unico 50+30 n + 0 pair = version 50 (531751 + jeu 20 + 531750Z). Hauteur du montant Hv (H − 36,5) et largeurs déduites, à confirmer sur un premier dossier Forster Pro.',
     deductionHauteur=36.5, dormantLargeur=115, axeExtreme=60)
+# Unico 50 : 531751 à H − 70 (objet EZZSG du 04/12/2026, 2425 pour H 2495 ; validé le 04/12/2026 pour le jambage aussi)
+# Porte paire des deux côtés (2+2, 2+4…) : deux montants de jambage face à face au centre, jeu de 10 mm, vantaux égaux
+_src = "Objet EZZSG (Unico I 2+2, 2840 × 2495, 04/12/2026) : deux 531751 face à face au centre (H − 70), vantaux égaux de 700 = (L − 120)/4 + 20"
+unico['corps']['50']['paire'] = {'source': _src, 'profil': unico['corps']['50']['jambage']['profil'], 'deductionHauteur': 70,
+    'jeuCentre': 10, 'reductionCentre': 0, 'verifiees': {'int': [[2, 2]]}}
+unico['corps']['30']['paire'] = {'source': 'Déduit de l\'Unico 50 (EZZSG) avec le montant 531731 à Hv : à confirmer', 'profil': unico['corps']['30']['jambage']['profil'],
+    'deductionHauteur': 36.5, 'jeuCentre': 10, 'reductionCentre': 0, 'verifiees': {}}
+unico['corps']['50+30']['paire'] = {'source': 'Déduit de l\'Unico 50 (EZZSG), version 50 (531751) à Hv à la place du profil serrure : à confirmer', 'profil': unico['corps']['50']['jambage']['profil'],
+    'deductionHauteur': 36.5, 'jeuCentre': 10, 'reductionCentre': 0, 'verifiees': {}}
 for _k in unico['corps']:
     unico['corps'][_k]['cotes']['basVisible'] = 90
     unico['corps'][_k]['traverses'] = {'531752': {'ref': '531752', 'designation': 'UNICO T 90MM (70MM)', 'vue': 90, 'libelle': '531752 – Unico T 90 mm, vue 90 mm'}, '531732': {'ref': '531732', 'designation': 'UNICO T 70MM (70MM)', 'vue': 70, 'libelle': '531732 – Unico T 70 mm, vue 70 mm'}}

@@ -331,12 +331,15 @@ var echecsTrait = 0;
   var J = cp.jeux;
   function verif(cle, sens, k, m, corpsData, gamme) {
     var j = J[cle]; if (!j) { ko.push('jeu ' + cle); return; }
-    var H = j[sens].horizontale, mt = Calcul.montantsVantaux(k, m, sens), n = k + m;
-    var jb = Calcul.jambage({ gauche: k, droite: m }, corpsData);
+    var cfgC = { gauche: k, droite: m, sens: sens }, pc = Calcul.centrePaire(cfgC, corpsData);
+    var H = j[sens].horizontale, mt = Calcul.montantsVantaux(k, m, sens, !!pc), n = k + m;
+    var jb = Calcul.jambage(cfgC, corpsData);
     var cles = [jb && jb.cote === 'g' ? 'jambage-g' : 'mur-g-' + mt[0].g];
-    for (var i = 0; i < n - 1; i++) cles.push('jonction-' + mt[i].d + mt[i + 1].g);
+    for (var i = 0; i < n - 1; i++) cles.push(pc && i === k - 1 ? 'jonction-paire' : 'jonction-' + mt[i].d + mt[i + 1].g);
     cles.push(jb && jb.cote === 'd' ? 'jambage-d' : 'mur-d-' + mt[n - 1].d);
     cles.forEach(function (c) {
+      // Centre de porte paire : relevé en Presto ext. (XG60330A) et Unico int. (EZZSG) seulement
+      if (c === 'jonction-paire' && ((/^presto/.test(cle) && sens === 'int') || (/^unico/.test(cle) && sens === 'ext'))) return;
       var sym = c.replace(/^mur-g/, 'mur-X').replace(/^mur-d/, 'mur-g').replace(/^mur-X/, 'mur-d')
         .replace(/^jambage-g/, 'jambage-X').replace(/^jambage-d/, 'jambage-g').replace(/^jambage-X/, 'jambage-d')
         .replace(/^jonction-([TZ])([TZ])$/, 'jonction-$2$1');
@@ -347,7 +350,7 @@ var echecsTrait = 0;
     if (!j[sens].verticale.haut || !j[sens].verticale.bas) ko.push(cle + ' ' + sens + ' verticale');
   }
   var u = JSON.parse(fs.readFileSync(path.join(racine, 'data', 'unico.json'), 'utf8'));
-  [[2, 1], [3, 1], [3, 2], [4, 3], [8, 1], [4, 0], [0, 4], [5, 0], [1, 3]].forEach(function (km) {
+  [[2, 1], [3, 1], [3, 2], [4, 3], [8, 1], [4, 0], [0, 4], [5, 0], [1, 3], [2, 2], [2, 4]].forEach(function (km) {
     ['ext', 'int'].forEach(function (s) {
       verif('presto-50', s, km[0], km[1], data.corps['50']);
       verif('unico-50', s, km[0], km[1], u.corps['50']);
@@ -356,9 +359,40 @@ var echecsTrait = 0;
   Object.keys(data.corps['50'].traverses).forEach(function (t) { if (!J['presto-50'].traverses[t]) ko.push('traverse ' + t); });
   Object.keys(u.corps['50'].traverses).forEach(function (t) { if (!J['unico-50'].traverses[t]) ko.push('traverse Unico ' + t); });
   if (ko.length) { echecsTrait++; console.log('✗ coupes : ' + ko.slice(0, 10).join(' ; ')); }
-  else console.log('Coupes Forster : Presto 50 et Unico 50 complets (ext. / int., 9 répartitions), traverses présentes');
+  else console.log('Coupes Forster : Presto 50 et Unico 50 complets (ext. / int., 11 répartitions dont portes paires), traverses présentes');
 })();
 console.log('Dessin des ouvertures : ' + (echecsTrait ? echecsTrait + ' écart(s)' : '4 plans Forster conformes (plein / pointillé, sens de la pointe)'));
+
+// Porte paire des deux côtés (objet XG60330A, Presto A 2+2, 3330 × 2805, 24 mm, 04/12/2026)
+(function () {
+  var ko = [];
+  var r = Calcul.calculer({ corps: '50', sens: 'ext', gauche: 2, droite: 2, largeur: 3330, hauteur: 2805, remplissage: '24', quincaillerie: 'aucune' }, data);
+  if (!r.ok) ko.push(r.erreurs);
+  else {
+    var mont = r.vantaux.map(function (v) { return (v.centre === 'g' ? '51' : v.montantGauche) + (v.centre === 'd' ? '51' : v.montantDroit); }).join(' ');
+    if (mont !== 'TZ T51 51T ZT') ko.push('montants ' + mont);
+    var dins = r.vantaux.map(function (v) { return v.din; }).join('');
+    if (dins !== 'LLRR') ko.push('Din ' + dins);
+    var traits = r.vantaux.map(function (v) { return Calcul.traitOuverture(v.cote, v.din).plein ? 'P' : 'p'; }).join('');
+    if (traits !== 'PPPP') ko.push('traits ' + traits);
+    if (r.cotes.axes.join(' ') !== '860 805 805 860') ko.push('axes ' + r.cotes.axes.join(' '));
+    var lg = function (ref, el) { return r.debit.filter(function (d) { return d.ref === ref && d.element.indexOf(el) === 0; })
+      .map(function (d) { return d.longueur + '×' + d.qte; }).sort().join(' '); };
+    if (lg('32851', 'Montant') !== '2735×1 2735×1') ko.push('32851 ' + lg('32851', 'Montant'));
+    if (lg('32803', 'Traverse haute') !== '825×2 835×2') ko.push('traverses hautes ' + lg('32803', 'Traverse haute'));
+    if (lg('32855', 'Traverse basse') !== '685×2 695×2') ko.push('traverses basses ' + lg('32855', 'Traverse basse'));
+    if (lg('32803', 'Montant') !== '2755×2 2755×2' || lg('32805', 'Montant') !== '2755×1 2755×1') ko.push('montants 32803 / 32805');
+    var vr = r.verres.map(function (v) { return v.qte + '×' + v.largeur + '×' + v.hauteur; }).sort().join(' ');
+    if (vr !== '2×669×2599 2×679×2599') ko.push('verres ' + vr);
+    if (r.alertes.length) ko.push('alertes ' + r.alertes.join(' / '));
+  }
+  // Règle étendue : 2+4 int. → centre entre les vantaux 2 et 3, alerte « à contrôler »
+  var r2 = Calcul.calculer({ corps: '50', sens: 'int', gauche: 2, droite: 4, largeur: 4800, hauteur: 2500, remplissage: '24', quincaillerie: 'aucune' }, data);
+  if (!r2.ok || !r2.paire || r2.paire.vantaux.join() !== '2,3' || !r2.alertes.some(function (a) { return /Porte paire/.test(a); })) ko.push('2+4 int.');
+  if (Calcul.calculer({ corps: '50', sens: 'ext', gauche: 3, droite: 2, largeur: 4000, hauteur: 2500, remplissage: '24', quincaillerie: 'aucune' }, data).paire) ko.push('3+2 traitée en porte paire');
+  if (ko.length) { echecsTrait++; console.log('✗ Presto porte paire : ' + ko.join(' ; ')); }
+  else console.log('Presto porte paire 2+2 (objet XG60330A) : 32851 face à face, vantaux du centre − 10 mm, conforme');
+})();
 
 // ---------- Unico : 22 positions du dossier Forster Pro du 19/11/2026 ----------
 function chargerUnico() {
@@ -490,7 +524,7 @@ function arrondi2(x) { return Math.round(x * 100) / 100; }
 // Unico n + 0 pair : jambage fixe (consigne du 04/12/2026)
 (function () {
   var ko = [];
-  [['50', '531751', '531750Z', 736.3, 2443.5, 590, '771.3 716.3 716.3 796.3'], ['30', '531731', '531730Z', 743.8, 2463.5, 637, '758.8 723.8 723.8 793.8']].forEach(function (t) {
+  [['50', '531751', '531750Z', 736.3, 2430, 590, '771.3 716.3 716.3 796.3'], ['30', '531731', '531730Z', 743.8, 2463.5, 637, '758.8 723.8 723.8 793.8']].forEach(function (t) {
     var r = Calcul.calculer({ gamme: 'unico', corps: t[0], sens: 'ext', gauche: 4, droite: 0, largeur: 3000, hauteur: 2500, remplissage: '24' }, dataU);
     if (!r.ok) { ko.push(t[0] + ' : ' + r.erreurs); return; }
     var mont = r.pieces.filter(function (p) { return p.ref === t[1]; }), fixe = r.pieces.filter(function (p) { return p.ref === t[2]; });
@@ -520,6 +554,35 @@ function arrondi2(x) { return Math.round(x * 100) / 100; }
   controlesU += 21;
   if (ko.length) { echecsU++; console.log('✗ Unico jambage : ' + ko.join(' ; ')); }
   else console.log('Unico n + 0 pair : jambage fixe 531750Z / 531730Z conforme (50, 30 et 50+30 version 50)');
+})();
+// Unico porte paire (objet EZZSG, Unico I 2+2, 2840 × 2495, 24 mm, 04/12/2026)
+(function () {
+  var ko = [];
+  var r = Calcul.calculer({ gamme: 'unico', corps: '50', sens: 'int', gauche: 2, droite: 2, largeur: 2840, hauteur: 2495, remplissage: '24', quincaillerie: 'aucune' }, dataU);
+  if (!r.ok) ko.push(r.erreurs);
+  else {
+    var mont = r.vantaux.map(function (v) { return (v.centre === 'g' ? '51' : v.montantGauche) + (v.centre === 'd' ? '51' : v.montantDroit); }).join(' ');
+    if (mont !== 'ZZ T51 51T ZZ') ko.push('montants ' + mont);
+    var dinsU = r.vantaux.map(function (v) { return v.din; }).join('');
+    if (dinsU !== 'RLRL') ko.push('Din ' + dinsU);
+    var traitsU = r.vantaux.map(function (v) { return Calcul.traitOuverture(v.cote, v.din).plein ? 'P' : 'p'; }).join('');
+    if (traitsU !== 'pPPp') ko.push('traits ' + traitsU);
+    if (r.cotes.Lv !== 700) ko.push('Lv ' + r.cotes.Lv);
+    if (r.cotes.axes.join(' ') !== '735 685 685 735') ko.push('axes ' + r.cotes.axes.join(' '));
+    var c51 = r.pieces.filter(function (p) { return p.ref === '531751'; });
+    if (c51.length !== 2 || c51.some(function (p) { return p.longueur !== 2425; })) ko.push('531751 ' + JSON.stringify(c51));
+    if (r.pieces.some(function (p) { return p.ref === '531750Z'; })) ko.push('jambage fixe présent');
+    if (r.verres.length !== 1 || r.verres[0].qte !== 4 || r.verres[0].largeur !== 554) ko.push('verres ' + JSON.stringify(r.verres));
+    var th = r.pieces.filter(function (p) { return /^Traverse haute/.test(p.element); });
+    if (th.length !== 4 || th.some(function (p) { return p.ref !== '533753' || p.longueur !== 700; })) ko.push('traverses hautes');
+  }
+  // 50+30 : le 531751 du centre remplace le profil serrure, remplissage − 20 sur les deux vantaux du centre
+  var r5 = Calcul.calculer({ gamme: 'unico', corps: '50+30', sens: 'int', gauche: 2, droite: 2, largeur: 2800, hauteur: 2495, remplissage: '24', quincaillerie: 'aucune' }, dataU);
+  if (!r5.ok || r5.pieces.some(function (p) { return p.ref === '533752' && /profil serrure/.test(p.element); }) ||
+    r5.verres.filter(function (v) { return v.qte === 2; }).length !== 2) ko.push('50+30 ' + JSON.stringify(r5.verres || r5.erreurs));
+  controlesU += 9;
+  if (ko.length) { echecsU++; console.log('✗ Unico porte paire : ' + ko.join(' ; ')); }
+  else console.log('Unico porte paire 2+2 (objet EZZSG) : 531751 face à face à H − 70, vantaux égaux, conforme');
 })();
 console.log('Unico : ' + (echecsU ? echecsU + ' écart(s)' : comparees + ' positions du dossier Forster Pro, ' + controlesU + ' contrôles OK'));
 process.exit(res.echecs || echecsExport || echecsFmf || echecs100 || echecsFerm || echecsPcl || echecs20 || echecsU || echecsNomen || echecsXG || echecsTrait ? 1 : 0);

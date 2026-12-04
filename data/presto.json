@@ -69,7 +69,25 @@
           "libelle": "02535 – Norm T 40 mm, profondeur 50, vue 60 mm"
         }
       },
-      "traversesSource": "Objet XG61202A Pos 002 (02/12/2026) : vues déduites des parcloses 365 + 90 + 987,5 + 60 + 987,5 = 2490"
+      "traversesSource": "Objet XG61202A Pos 002 (02/12/2026) : vues déduites des parcloses 365 + 90 + 987,5 + 60 + 987,5 = 2490",
+      "paire": {
+        "source": "Objet XG60330A (Presto A 2+2, 3330 × 2805, 04/12/2026) : deux 32851 face à face au centre, vantaux du centre 10 mm plus étroits",
+        "profil": {
+          "ref": "32851",
+          "designation": "PRESTO L 70MM (50MM)"
+        },
+        "deductionHauteur": 70,
+        "jeuCentre": 0,
+        "reductionCentre": 10,
+        "verifiees": {
+          "ext": [
+            [
+              2,
+              2
+            ]
+          ]
+        }
+      }
     },
     "20": {
       "libelle": "Tout en corps de 20",
@@ -245,6 +263,10 @@
       [
         7,
         1
+      ],
+      [
+        2,
+        2
       ]
     ],
     "int": [

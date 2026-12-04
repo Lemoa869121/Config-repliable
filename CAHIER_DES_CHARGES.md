@@ -115,7 +115,7 @@ Quand tous les vantaux sont d'un côté et en nombre pair (2+0, 4+0, 6+0… et 0
 n + 0 impair (3+0, 5+0…) : dormant complet, comme la liste de débit. Corps 20 : non traité.
 
 **Unico n + 0 pair (consigne du 04/12/2026, détails CAO)** : pas de dormant côté fermeture.
-- Unico 50 : dernier montant **531751** (vue 50, 70 avec la feuillure) de hauteur Hv, jeu de 20 mm, **jambage fixe 531750Z** (50 mm)
+- Unico 50 : dernier montant **531751** (vue 50, 70 avec la feuillure) de hauteur **H − 70** (objet EZZSG, validé le 04/12/2026), jeu de 20 mm, **jambage fixe 531750Z** (50 mm)
   de hauteur H ; Lv = (L − 135)/n + 20 ; cote d'axe côté jambage Lv + 60.
 - Unico 30 : dernier montant **531731** (vue 30, 50 avec la feuillure) de hauteur Hv, jeu de 30 mm, **jambage fixe 531730Z** (30 mm)
   de hauteur H ; Lv = (L − 105)/n + 20 ; cote d'axe côté jambage Lv + 50.
@@ -128,6 +128,24 @@ n + 0 impair (3+0, 5+0…) : dormant complet, comme la liste de débit. Corps 20
   sur un premier dossier Forster Pro.
 - Joint 985304 du dormant : formule inchangée (confirmé le 04/12/2026).
 - Presto inchangé (32851 + tube RR50502).
+
+## 5 quater bis. Porte paire des deux côtés : 2+2, 2+4, 4+4… (04/12/2026)
+
+Deux portes n + 0 qui se rencontrent au centre, sans jambage fixe : les deux montants du centre sont des montants de jambage
+face à face, coupés 90° / 90°, à **H − 70**. Validé par Forster le 04/12/2026 pour toutes les répartitions paires des deux côtés.
+- **Presto 50** (objet XG60330A, A 2+2, 3330 × 2805) : **32851 + 32851** (2735) ; Lv inchangé (835), les deux vantaux du centre
+  **10 mm plus étroits** (traverse haute 825, traverse basse et parcloses horizontales 685, verre 669) ; axes 860 / 805 / 805 / 860.
+  Presto corps 20 et 20/50 : non traités.
+- **Unico 50** (objet EZZSG, I 2+2, 2840 × 2495) : **531751 + 531751** (2425) ; jeu de 10 mm au centre, vantaux égaux
+  Lv = (L − 120)/n + 20 = 700 ; axes 735 / 685 / 685 / 735 (le jeu est partagé entre les deux vantaux du centre).
+  Hors règle : l'objet EZZSG (« vitrage fixe » galvanisé) a Hv = H − 55 et d'autres joints ; on garde Hv = H − 56,5 et les joints Unico.
+- Unico 30 (531731) et 50+30 (version 50, 531751 à la place du profil serrure, remplissage − 20 sur les deux vantaux du centre,
+  écarts de joints × 2) : montant à Hv, jeu de 10 mm, déduits, à confirmer.
+- Montants T / Z par groupe depuis le mur : ZZ, TT, ZZ… ; montants contre le dormant en Z (int.) ou T (ext.) :
+  A 2+2 = TZ | T· | ·T | ZT, I 2+2 = ZZ | T· | ·T | ZZ.
+- Din : intérieur inchangé (I 2+2 = R L R L) ; extérieur groupe gauche L, groupe droit R (A 2+2 = L L R R), d'où des traits pleins.
+- Répartitions autres que A 2+2 Presto et I 2+2 Unico : alerte « règle étendue, à contrôler ».
+- Coupe : nœud « jonction-paire » relevé sur XG60330A (Presto ext.) et EZZSG (Unico int.) ; Presto int. et Unico ext. : dessin manquant.
 
 ## 5 quinquies. Traverses intermédiaires (Presto, 02/12/2026)
 

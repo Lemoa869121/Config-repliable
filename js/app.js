@@ -156,7 +156,8 @@
       }
       // T / Z : profil des montants (⁵⁰ : profil serrure en 50)
       var ty = vy + 1.6 * u, tf = fs * 0.7;
-      var jbG = r.jambage && r.jambage.vantail === v.numero && r.jambage.cote === 'g', jbD = r.jambage && r.jambage.vantail === v.numero && r.jambage.cote === 'd';
+      var jbG = (r.jambage && r.jambage.vantail === v.numero && r.jambage.cote === 'g') || v.centre === 'g',
+        jbD = (r.jambage && r.jambage.vantail === v.numero && r.jambage.cote === 'd') || v.centre === 'd';
       s.push('<text x="' + (vx + 0.5 * u) + '" y="' + ty + '" font-size="' + tf + '" fill="' + bleu2 + '" dominant-baseline="central">' + (jbG ? 'J' : v.montantGauche + (v.profilSerrure === 'g' ? '⁵⁰' : '')) + '</text>');
       s.push('<text x="' + (vx + vw - 0.5 * u) + '" y="' + ty + '" font-size="' + tf + '" fill="' + bleu2 + '" text-anchor="end" dominant-baseline="central">' + (jbD ? 'J' : v.montantDroit + (v.profilSerrure === 'd' ? '⁵⁰' : '')) + '</text>');
       s.push('<text x="' + (vx + vw / 2) + '" y="' + ty + '" font-size="' + tf + '" fill="' + bleu2 + '" text-anchor="middle" dominant-baseline="central">' + v.traverseHaute + '</text>');
@@ -198,7 +199,8 @@
     var e = r.entree, n = r.vantaux.length, H = jeu[e.sens].horizontale;
     function l(v, cote) { return v[cote === 'g' ? 'montantGauche' : 'montantDroit'] + (v.profilSerrure === cote ? '5' : ''); }
     var cles = [r.jambage && r.jambage.cote === 'g' ? 'jambage-g' : 'mur-g-' + l(r.vantaux[0], 'g')];
-    for (var i = 0; i < n - 1; i++) cles.push('jonction-' + l(r.vantaux[i], 'd') + l(r.vantaux[i + 1], 'g'));
+    // Porte paire des deux côtés : nœud « jonction-paire » (deux montants de jambage face à face, symétrique)
+    for (var i = 0; i < n - 1; i++) cles.push(r.vantaux[i].centre === 'd' ? 'jonction-paire' : 'jonction-' + l(r.vantaux[i], 'd') + l(r.vantaux[i + 1], 'g'));
     cles.push(r.jambage && r.jambage.cote === 'd' ? 'jambage-d' : 'mur-d-' + l(r.vantaux[n - 1], 'd'));
     var manque = [];
     var seq = cles.map(function (cle) {
@@ -324,7 +326,7 @@
       tuile('Parclose', r.parclosage.choix.parclose + ' · ' + r.parclosage.choix.jointExterieur + ' / ' + r.parclosage.choix.jointInterieur) +
       '</div>');
 
-    html.push('<section class="section"><div class="bandeau">Schéma <span class="note">vue de l\'extérieur – vantaux 1.1, 1.2… de gauche à droite ; ouverture en trait plein ou pointillé comme les plans Forster ; S : vantail semi-fixe ; ▮ : poignée (vantail principal) ; T / Z : profil des montants et de la traverse haute ; J : montant de jambage (32851 / 531751 / 531731) ; ⁵⁰ : profil serrure en 50</span></div><div class="schema">' + schema(r) + '</div></section>');
+    html.push('<section class="section"><div class="bandeau">Schéma <span class="note">vue de l\'extérieur – vantaux 1.1, 1.2… de gauche à droite ; ouverture en trait plein ou pointillé comme les plans Forster ; S : vantail semi-fixe ; ▮ : poignée (vantail principal) ; T / Z : profil des montants et de la traverse haute ; J : montant de jambage (32851 / 531751 / 531731), aussi au centre d\'une porte paire ; ⁵⁰ : profil serrure en 50</span></div><div class="schema">' + schema(r) + '</div></section>');
     html.push(sectionCoupes(r));
 
     // Débit

@@ -63,9 +63,27 @@
         "familleTube": "profil",
         "libelleTube": "Jambage fixe",
         "largeurTube": 50,
-        "deductionHauteur": 56.5,
+        "deductionHauteur": 70,
         "dormantLargeur": 135,
         "axeExtreme": 60
+      },
+      "paire": {
+        "source": "Objet EZZSG (Unico I 2+2, 2840 × 2495, 04/12/2026) : deux 531751 face à face au centre (H − 70), vantaux égaux de 700 = (L − 120)/4 + 20",
+        "profil": {
+          "ref": "531751",
+          "designation": "UNICO MONTANT DE JAMBAGE 531.751"
+        },
+        "deductionHauteur": 70,
+        "jeuCentre": 10,
+        "reductionCentre": 0,
+        "verifiees": {
+          "int": [
+            [
+              2,
+              2
+            ]
+          ]
+        }
       },
       "traverses": {
         "531752": {
@@ -145,6 +163,17 @@
         "deductionHauteur": 36.5,
         "dormantLargeur": 105,
         "axeExtreme": 50
+      },
+      "paire": {
+        "source": "Déduit de l'Unico 50 (EZZSG) avec le montant 531731 à Hv : à confirmer",
+        "profil": {
+          "ref": "531731",
+          "designation": "UNICO MONTANT DE JAMBAGE 531.731"
+        },
+        "deductionHauteur": 36.5,
+        "jeuCentre": 10,
+        "reductionCentre": 0,
+        "verifiees": {}
       },
       "traverses": {
         "531752": {
@@ -245,6 +274,17 @@
         "dormantLargeur": 115,
         "axeExtreme": 60
       },
+      "paire": {
+        "source": "Déduit de l'Unico 50 (EZZSG), version 50 (531751) à Hv à la place du profil serrure : à confirmer",
+        "profil": {
+          "ref": "531751",
+          "designation": "UNICO MONTANT DE JAMBAGE 531.751"
+        },
+        "deductionHauteur": 36.5,
+        "jeuCentre": 10,
+        "reductionCentre": 0,
+        "verifiees": {}
+      },
       "traverses": {
         "531752": {
           "ref": "531752",
@@ -303,6 +343,10 @@
         1
       ],
       [
+        2,
+        2
+      ],
+      [
         3,
         0
       ],
@@ -351,6 +395,10 @@
       [
         2,
         1
+      ],
+      [
+        2,
+        2
       ],
       [
         3,

@@ -11,17 +11,19 @@ def config(k, m, sens, gamme, corps):
     js = """const C=require('%s/js/calcul.js');const fs=require('fs');
 const d=JSON.parse(fs.readFileSync('%s/data/%s.json'));const c=d.corps['%s'];
 const cfg={gauche:%d,droite:%d,sens:'%s'};
-console.log(JSON.stringify({mont:C.montantsVantaux(%d,%d,'%s'),ps:c.profilSerrure?C.positionProfilSerrure(%d,%d):null,jb:C.jambage(cfg,c)}));""" % (
+const pc=C.centrePaire(cfg,c);
+console.log(JSON.stringify({mont:C.montantsVantaux(%d,%d,'%s',!!pc),ps:c.profilSerrure?C.positionProfilSerrure(%d,%d):null,jb:C.jambage(cfg,c),pc:pc}));""" % (
         DEPOT, DEPOT, gamme, corps, k, m, sens, k, m, sens, k, m)
     return json.loads(subprocess.run(['node', '-e', js], capture_output=True, text=True, check=True).stdout)
 
 def cles_h(k, m, sens, gamme, corps):
     c = config(k, m, sens, gamme, corps); n = k + m
-    mt, ps, jb = c['mont'], c['ps'], c['jb']
+    mt, ps, jb, pc = c['mont'], c['ps'], c['jb'], c['pc']
+    if pc: ps = None  # porte paire : le montant de jambage du centre remplace le profil serrure
     def l(v, cote):  # lettre + '5' si profil serrure en 50
         return mt[v - 1][cote] + ('5' if ps and ps['vantail'] == v and ps['cote'] == cote else '')
     cles = ['jambage-g' if jb and jb['cote'] == 'g' else 'mur-g-' + l(1, 'g')]
-    for i in range(1, n): cles.append('jonction-' + l(i, 'd') + l(i + 1, 'g'))
+    for i in range(1, n): cles.append('jonction-paire' if pc and i == pc['vantaux'][0] else 'jonction-' + l(i, 'd') + l(i + 1, 'g'))
     cles.append('jambage-d' if jb and jb['cote'] == 'd' else 'mur-d-' + l(n, 'd'))
     return cles
 
@@ -39,8 +41,25 @@ PAGES = [  # fichier, gamme, corps, sens, k, m, source
     ('unr1', 'unico', '50', 'ext', 2, 1, 'KDI-UNR A 2+1'), ('unr3', 'unico', '50', 'int', 3, 0, 'KDI-UNR I 3'),
     ('unr4', 'unico', '50', 'int', 5, 1, 'KDI-UNR I 5+1'),
     ('ui20', 'unico', '50', 'int', 2, 0, 'KDI-UNR I 2+0 (jambage 531751 / 531750Z, plan au 1:7)'),
+    ('pa22', 'presto', '50', 'ext', 2, 2, 'XG60330A Presto A 2+2 (centre 32851 + 32851, plan au 1:7)'),
+    ('ui22', 'unico', '50', 'int', 2, 2, 'EZZSG Unico I 2+2 (centre 531751 + 531751, plan au 1:7)'),
 ]
-ECHELLES = {'ui20': 7}
+ECHELLES = {'ui20': 7, 'pa22': 7, 'ui22': 7}
+# Plans 2+2 : seul le nœud du centre est repris (verre 24 mm au 1:7 ; les autres nœuds existent déjà)
+SEULEMENT = {'pa22': {'jonction-paire'}, 'ui22': {'jonction-paire'}}
+# Plans au 1:7 (XG60330A, EZZSG, KDI-UNR I 2+0) : lignes de cote prises dans la bande ; on garde les sous-chemins
+# compris dans la profondeur des profils relevée sur les plans au 1:5
+PROFONDEUR = {'presto': (-53.5, 47.5), 'unico': (-73.2, 32.3)}
+import re
+def rogner(nd, gamme):
+    v0, v1 = PROFONDEUR[gamme]; garde = []
+    for sp in re.findall(r'M[^M]*', nd['d']):
+        nums = [float(x) for x in re.findall(r'-?\d+\.?\d*', sp)]
+        u, v = nums[0], nums[1]; pts = [(u, v)]
+        for i in range(2, len(nums) - 1, 2):
+            u += nums[i]; v += nums[i + 1]; pts.append((u, v))
+        if all(v0 - 1 <= y <= v1 + 1 for _, y in pts): garde.append(sp)
+    return dict(nd, d=''.join(garde))
 res = {'version': 2,
        'source': 'Plans Forster Pro (02/12/2026) : KDI-PRR (Presto), KDI-UNR (Unico), UP (Unico 50 / 30, traverses), XG61202A (traverses Presto). Extraction : outils/coupes/.',
        'unite': "mm réels ; u le long de la coupe, v profondeur depuis l'axe du verre ; nœuds découpés au milieu des coupures du verre",
@@ -54,11 +73,12 @@ for f, g, c, sens, k, m, src in PAGES:
     h = decouper(segs, 'h', COUPURES.get(f, ()), ECHELLES.get(f, 5)); cles = cles_h(k, m, sens, g, c)
     assert len(cles) == len(h['noeuds']), (f, cles, len(h['noeuds']))
     for cle, nd in zip(cles, h['noeuds']):
-        if (f, cle) in IGNORER: continue
+        if (f, cle) in IGNORER or (f in SEULEMENT and cle not in SEULEMENT[f]): continue
         dst = J[sens]['horizontale']
         if cle in dst:
             if abs(dst[cle]['longueur'] - nd['longueur']) > 1.5: journal.append('écart %s %s %s : %.1f / %.1f' % (f, sens, cle, dst[cle]['longueur'], nd['longueur']))
             continue
+        if f in ECHELLES: nd = rogner(nd, g)
         nd['source'] = src; dst[cle] = nd
     v = decouper(segs, 'v', (), ECHELLES.get(f, 5))
     assert len(v['noeuds']) == 2, (f, len(v['noeuds']))
