@@ -547,11 +547,14 @@
   /* ---------- Jambage sans dormant (Presto n + 0 pair) ----------
    * Tous les vantaux d'un côté et en nombre pair : le côté opposé n'a pas de montant de dormant.
    * Le dernier vantail reçoit un montant 32851 (H − 70) et un tube RR50502 (H) remplace le dormant.
-   * Lv = (L − 120) / n + 30 ; cote d'axe côté jambage Lv + 35. Relevé sur l'objet XG61202A (4+0). */
+   * Lv = (L − 120) / n + 30 ; cote d'axe côté jambage Lv + 35. Relevé sur l'objet XG61202A (4+0).
+   * Unico (consigne du 04/12/2026) : dernier montant 531751 (50) / 531731 (30) de hauteur Hv, jeu de 20 / 30 mm,
+   * jambage fixe 531750Z / 531730Z de hauteur H ; Lv = (L − 135) / n + 20 (50) ou (L − 105) / n + 20 (30). */
   function jambage(cfg, corps) {
     var j = corps.jambage, k = cfg.gauche, m = cfg.droite, n = k + m;
     if (!j || n < 2 || n % 2 !== 0 || (k !== 0 && m !== 0)) return null;
     return { cote: m === 0 ? 'd' : 'g', vantail: m === 0 ? n : 1, profil: j.profil, tube: j.tube,
+      familleTube: j.familleTube || 'tube', libelleTube: j.libelleTube || 'Tube', largeurTube: j.largeurTube || 50,
       deductionHauteur: j.deductionHauteur, dormantLargeur: j.dormantLargeur, axeExtreme: j.axeExtreme };
   }
 
@@ -618,7 +621,8 @@
     });
     if (!(jb && jb.cote === 'g')) ajouter('profil', art.dormant, H, cp.dormantMontant, 'Dormant gauche');
     if (!(jb && jb.cote === 'd')) ajouter('profil', art.dormant, H, cp.dormantMontant, 'Dormant droit');
-    if (jb) ajouter('tube', jb.tube, H, '90° / 90°', jb.cote === 'd' ? 'Tube côté droit (à la place du dormant)' : 'Tube côté gauche (à la place du dormant)');
+    // Presto : tube RR50502 (non Forster) ; Unico : jambage fixe 531750Z / 531730Z (consigne du 04/12/2026)
+    if (jb) ajouter(jb.familleTube, jb.tube, H, '90° / 90°', jb.libelleTube + (jb.cote === 'd' ? ' côté droit' : ' côté gauche') + ' (à la place du dormant)');
     if (H > barresCfg.longueurUtile) {
       alertes.push('Les montants de dormant dépassent ' + barresCfg.longueurUtile + ' mm : cas non prévu.');
     }
@@ -796,7 +800,7 @@
           profilSerrure: ps && ps.vantail === idx + 1 ? ps.cote : null };
       }),
       vantailPrincipal: positionProfilSerrure(k, m),
-      jambage: jb ? { cote: jb.cote, vantail: jb.vantail } : null,
+      jambage: jb ? { cote: jb.cote, vantail: jb.vantail, largeur: jb.largeurTube, libelle: jb.libelleTube, ref: jb.tube.ref } : null,
       champs: { traverses: champs.traverses.map(function (t) { return { ref: t.ref, vue: t.vue }; }), parcloses: champs.parcloses,
         verres: champs.verres.map(arr), axes: champs.axes, entraxes: champs.entraxes, deductionParcloseVerticale: c.parcloseVerticale },
       pieces: pieces,

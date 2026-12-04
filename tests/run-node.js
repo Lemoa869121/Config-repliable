@@ -340,6 +340,8 @@ var echecsTrait = 0;
       var sym = c.replace(/^mur-g/, 'mur-X').replace(/^mur-d/, 'mur-g').replace(/^mur-X/, 'mur-d')
         .replace(/^jambage-g/, 'jambage-X').replace(/^jambage-d/, 'jambage-g').replace(/^jambage-X/, 'jambage-d')
         .replace(/^jonction-([TZ])([TZ])$/, 'jonction-$2$1');
+      // Jambage Unico (04/12/2026) : pas encore de plan avec coupe → l'appli affiche « dessin manquant »
+      if (/^unico/.test(cle) && /^jambage/.test(c)) return;
       if (!H[c] && !H[sym]) ko.push(cle + ' ' + sens + ' ' + k + '+' + m + ' : ' + c);
     });
     if (!j[sens].verticale.haut || !j[sens].verticale.bas) ko.push(cle + ' ' + sens + ' verticale');
@@ -484,6 +486,28 @@ function arrondi2(x) { return Math.round(x * 100) / 100; }
   controlesU += 3;
   if (ko.length) { echecsU++; console.log('✗ kits WSS Unico : ' + ko.join(' ; ')); }
   else console.log('Kits WSS Unico : kits complets, serrure WSS sur porte paire, XA remplacés');
+})();
+// Unico n + 0 pair : jambage fixe (consigne du 04/12/2026)
+(function () {
+  var ko = [];
+  [['50', '531751', '531750Z', 736.3, 2443.5, 590, '771.3 716.3 716.3 796.3'], ['30', '531731', '531730Z', 743.8, 2463.5, 637, '758.8 723.8 723.8 793.8']].forEach(function (t) {
+    var r = Calcul.calculer({ gamme: 'unico', corps: t[0], sens: 'ext', gauche: 4, droite: 0, largeur: 3000, hauteur: 2500, remplissage: '24' }, dataU);
+    if (!r.ok) { ko.push(t[0] + ' : ' + r.erreurs); return; }
+    var mont = r.pieces.filter(function (p) { return p.ref === t[1]; }), fixe = r.pieces.filter(function (p) { return p.ref === t[2]; });
+    if (r.cotes.Lv !== t[3]) ko.push(t[0] + ' Lv ' + r.cotes.Lv);
+    if (mont.length !== 1 || mont[0].longueur !== t[4] || mont[0].coupe !== '90° / 90°' || mont[0].vantail !== 4) ko.push(t[0] + ' montant ' + JSON.stringify(mont));
+    if (fixe.length !== 1 || fixe[0].longueur !== 2500 || fixe[0].famille !== 'profil') ko.push(t[0] + ' jambage fixe ' + JSON.stringify(fixe));
+    if (r.pieces.some(function (p) { return p.element === 'Dormant droit'; })) ko.push(t[0] + ' dormant droit présent');
+    if (r.verres.length !== 1 || r.verres[0].largeur !== t[5]) ko.push(t[0] + ' verres ' + JSON.stringify(r.verres));
+    if (r.cotes.axes.join(' ') !== t[6]) ko.push(t[0] + ' axes ' + r.cotes.axes.join(' '));
+    var lig = ExportExcel.lignesImport(r).filter(function (l) { return l.article === t[2]; })[0];
+    if (!lig || lig.emplacement !== 'Right') ko.push(t[0] + ' export ' + JSON.stringify(lig));
+  });
+  var r3 = Calcul.calculer({ gamme: 'unico', corps: '50', sens: 'int', gauche: 3, droite: 0, largeur: 3000, hauteur: 2500, remplissage: '24' }, dataU);
+  if (r3.jambage) ko.push('3+0 impair avec jambage');
+  controlesU += 15;
+  if (ko.length) { echecsU++; console.log('✗ Unico jambage : ' + ko.join(' ; ')); }
+  else console.log('Unico n + 0 pair : jambage fixe 531750Z / 531730Z conforme (50 et 30)');
 })();
 console.log('Unico : ' + (echecsU ? echecsU + ' écart(s)' : comparees + ' positions du dossier Forster Pro, ' + controlesU + ' contrôles OK'));
 process.exit(res.echecs || echecsExport || echecsFmf || echecs100 || echecsFerm || echecsPcl || echecs20 || echecsU || echecsNomen || echecsXG || echecsTrait ? 1 : 0);

@@ -112,7 +112,17 @@ Quand tous les vantaux sont d'un côté et en nombre pair (2+0, 4+0, 6+0… et 0
 - joint de battue sur la largeur nominale (L − 110)/n + 30 (48,08 m sur XG61202A) ;
 - traverses hautes en Z en ouverture intérieure (l'objet XG61202A les met en T : erreur confirmée) ;
 - 916320 / 916322 : 2 + 2 par vantail (maintenu, l'objet en compte 1 + 1).
-n + 0 impair (3+0, 5+0…) : dormant complet, comme la liste de débit. Corps 20 et Unico : non traité.
+n + 0 impair (3+0, 5+0…) : dormant complet, comme la liste de débit. Corps 20 : non traité.
+
+**Unico n + 0 pair (consigne du 04/12/2026, détails CAO)** : pas de dormant côté fermeture.
+- Unico 50 : dernier montant **531751** (vue 50, 70 avec la feuillure) de hauteur Hv, jeu de 20 mm, **jambage fixe 531750Z** (50 mm)
+  de hauteur H ; Lv = (L − 135)/n + 20 ; cote d'axe côté jambage Lv + 60.
+- Unico 30 : dernier montant **531731** (vue 30, 50 avec la feuillure) de hauteur Hv, jeu de 30 mm, **jambage fixe 531730Z** (30 mm)
+  de hauteur H ; Lv = (L − 105)/n + 20 ; cote d'axe côté jambage Lv + 50.
+- Coupes 90° / 90° ; verre et parcloses du dernier vantail comme les autres ; dormant haut L, coupé 90° côté jambage ;
+  jambage fixe exporté en profilé, Location Right / Left.
+- Unico 50+30 : non traité (à confirmer). Joint 985304 du dormant : formule inchangée (à confirmer sans montant de dormant).
+- Presto inchangé (32851 + tube RR50502).
 
 ## 5 quinquies. Traverses intermédiaires (Presto, 02/12/2026)
 

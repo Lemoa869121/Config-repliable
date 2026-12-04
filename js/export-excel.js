@@ -32,8 +32,8 @@
     if (element.indexOf('Dormant haut') === 0) return 'Top';
     if (element === 'Dormant gauche') return 'Left';
     if (element === 'Dormant droit') return 'Right';
-    if (element.indexOf('Tube côté droit') === 0) return 'Right';
-    if (element.indexOf('Tube côté gauche') === 0) return 'Left';
+    if (/^(Tube|Jambage fixe) côté droit/.test(element)) return 'Right';
+    if (/^(Tube|Jambage fixe) côté gauche/.test(element)) return 'Left';
     return 'Free';
   }
 

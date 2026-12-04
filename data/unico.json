@@ -50,6 +50,23 @@
         }
       },
       "source": "Positions Int 50mm 01 à 12, Ext 50mm 01 et 12",
+      "jambage": {
+        "source": "Consigne Forster du 04/12/2026 (détail CAO : 531751 + jeu 20 + 531750Z, cotes 50 / 20 / 50 et 70 / 20 / 50)",
+        "profil": {
+          "ref": "531751",
+          "designation": "UNICO MONTANT DE JAMBAGE 531.751"
+        },
+        "tube": {
+          "ref": "531750Z",
+          "designation": "UNICO JAMBAGE FIXE 531.750Z"
+        },
+        "familleTube": "profil",
+        "libelleTube": "Jambage fixe",
+        "largeurTube": 50,
+        "deductionHauteur": 56.5,
+        "dormantLargeur": 135,
+        "axeExtreme": 60
+      },
       "traverses": {
         "531752": {
           "ref": "531752",
@@ -112,6 +129,23 @@
         }
       },
       "source": "Positions Int / Ext 30mm 01 et 12",
+      "jambage": {
+        "source": "Consigne Forster du 04/12/2026 (détail CAO : 531731 + jeu 30 + 531730Z, cotes 30 / 30 / 30 et 50 / 30 / 30)",
+        "profil": {
+          "ref": "531731",
+          "designation": "UNICO MONTANT DE JAMBAGE 531.731"
+        },
+        "tube": {
+          "ref": "531730Z",
+          "designation": "UNICO JAMBAGE FIXE 531.730Z"
+        },
+        "familleTube": "profil",
+        "libelleTube": "Jambage fixe",
+        "largeurTube": 30,
+        "deductionHauteur": 36.5,
+        "dormantLargeur": 105,
+        "axeExtreme": 50
+      },
       "traverses": {
         "531752": {
           "ref": "531752",

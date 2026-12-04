@@ -104,9 +104,9 @@
     s.push('<rect x="' + (marge + ep) + '" y="' + (oy + ep) + '" width="' + (L - 2 * ep) + '" height="' + (H - ep) + '" fill="none" stroke="' + bleu + '" stroke-width="' + 0.1 * u + '"/>');
     if (r.jambage) {
       // Presto n + 0 pair : tube de 50 mm à la place du montant de dormant
-      var tx = r.jambage.cote === 'd' ? marge + L - 50 : marge;
-      s.push('<rect x="' + tx + '" y="' + oy + '" width="50" height="' + H + '" fill="#DDE2E9" stroke="' + bleu + '" stroke-width="' + 0.15 * u + '"/>');
-      s.push('<text x="' + (tx + 25) + '" y="' + (oy + H / 2) + '" font-size="' + fs * 0.7 + '" fill="' + encre + '" text-anchor="middle" transform="rotate(-90 ' + (tx + 25) + ' ' + (oy + H / 2) + ')" dy="' + fs * 0.25 + '">tube</text>');
+      var lt = r.jambage.largeur || 50, tx = r.jambage.cote === 'd' ? marge + L - lt : marge;
+      s.push('<rect x="' + tx + '" y="' + oy + '" width="' + lt + '" height="' + H + '" fill="#DDE2E9" stroke="' + bleu + '" stroke-width="' + 0.15 * u + '"/>');
+      s.push('<text x="' + (tx + lt / 2) + '" y="' + (oy + H / 2) + '" font-size="' + fs * 0.7 + '" fill="' + encre + '" text-anchor="middle" transform="rotate(-90 ' + (tx + lt / 2) + ' ' + (oy + H / 2) + ')" dy="' + fs * 0.25 + '">' + (r.jambage.libelle === 'Tube' ? 'tube' : r.jambage.ref) + '</text>');
     }
     // Vantaux
     var x = marge, n = r.vantaux.length;
@@ -324,7 +324,7 @@
       tuile('Parclose', r.parclosage.choix.parclose + ' · ' + r.parclosage.choix.jointExterieur + ' / ' + r.parclosage.choix.jointInterieur) +
       '</div>');
 
-    html.push('<section class="section"><div class="bandeau">Schéma <span class="note">vue de l\'extérieur – vantaux 1.1, 1.2… de gauche à droite ; ouverture en trait plein ou pointillé comme les plans Forster ; S : vantail semi-fixe ; ▮ : poignée (vantail principal) ; T / Z : profil des montants et de la traverse haute ; J : montant de jambage 32851 ; ⁵⁰ : profil serrure en 50</span></div><div class="schema">' + schema(r) + '</div></section>');
+    html.push('<section class="section"><div class="bandeau">Schéma <span class="note">vue de l\'extérieur – vantaux 1.1, 1.2… de gauche à droite ; ouverture en trait plein ou pointillé comme les plans Forster ; S : vantail semi-fixe ; ▮ : poignée (vantail principal) ; T / Z : profil des montants et de la traverse haute ; J : montant de jambage (32851 / 531751 / 531731) ; ⁵⁰ : profil serrure en 50</span></div><div class="schema">' + schema(r) + '</div></section>');
     html.push(sectionCoupes(r));
 
     // Débit
