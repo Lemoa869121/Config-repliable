@@ -321,7 +321,7 @@ var echecsXG = 0;
   var rt2 = Calcul.calculer({ gamme: 'presto', corps: '50', sens: 'int', gauche: 4, droite: 0, largeur: 2830, hauteur: 2720, remplissage: '9', traverses: ['32852'], cotesTraverses: [3000] }, data);
   ctrl('hauteur de champ impossible refusée', !rt2.ok, '');
   var rt3 = Calcul.calculer({ gamme: 'presto', corps: '20', sens: 'int', gauche: 3, droite: 1, largeur: 3000, hauteur: 2200, remplissage: '9', traverses: ['32852'] }, data);
-  ctrl('traverses corps 20 refusées (profils à fournir)', !rt3.ok, '');
+  ctrl('traverses Presto 25 acceptées (02535 / 32852, 07/12/2026)', rt3.ok, rt3.erreurs);
   if (ko.length) { echecsXG++; console.log('✗ XG61202A'); ko.forEach(function (x) { console.log('    ✗ ' + x); }); }
   else console.log('Presto n + 0 pair (objet XG61202A, 4+0 et miroir 0+4) : conforme');
 })();
@@ -385,7 +385,8 @@ var echecsTrait = 0;
     });
   });
   Object.keys(data.corps['50'].traverses).forEach(function (t) { if (!J['presto-50'].traverses[t]) ko.push('traverse ' + t); });
-  Object.keys(u.corps['50'].traverses).forEach(function (t) { if (!J['unico-50'].traverses[t]) ko.push('traverse Unico ' + t); });
+  // 522702ZM / 530712ZM (07/12/2026) : pas encore de plan → « dessin manquant »
+  Object.keys(u.corps['50'].traverses).forEach(function (t) { if (!/ZM$/.test(t) && !J['unico-50'].traverses[t]) ko.push('traverse Unico ' + t); });
   if (ko.length) { echecsTrait++; console.log('✗ coupes : ' + ko.slice(0, 10).join(' ; ')); }
   else console.log('Coupes Forster : Presto 50 et Unico 50 complets (ext. / int., 11 répartitions dont portes paires), traverses présentes');
 })();
@@ -586,6 +587,29 @@ function arrondi2(x) { return Math.round(x * 100) / 100; }
   controlesU += 21;
   if (ko.length) { echecsU++; console.log('✗ Unico jambage : ' + ko.join(' ; ')); }
   else console.log('Unico n + 0 pair : jambage fixe 531750Z / 531730Z conforme (50, 30 et 50+30 version 50)');
+})();
+// Lot B (07/12/2026) : traverses Presto 25 / 25-50 (02535, 32852) et Unico 522702ZM / 530712ZM
+(function () {
+  var ko = [];
+  [['presto', '20', '32852', 90], ['presto', '20-50', '02535', 60], ['unico', '50', '522702ZM', 48], ['unico', '30', '530712ZM', 50]].forEach(function (t) {
+    var d = t[0] === 'unico' ? dataU : data;
+    var base = { gamme: t[0], corps: t[1], sens: 'int', gauche: 2, droite: 1, largeur: 2700, hauteur: 2400, remplissage: t[0] === 'unico' ? '24' : '9',
+      quincaillerie: 'aucune', serrure: '1pt', cremone: 'levier' };
+    var r0 = Calcul.calculer(base, d), r = Calcul.calculer(Object.assign({}, base, { traverses: [t[2]], cotesTraverses: [1000] }), d);
+    if (!r.ok) { ko.push(t[1] + ' ' + t[2] + ' : ' + r.erreurs); return; }
+    var c = d.corps[t[1]].cotes;
+    var tr = r.pieces.filter(function (p) { return p.ref === t[2]; });
+    // traverse à la largeur entre montants = longueur de la traverse basse du même vantail
+    var tb = function (v) { return r.pieces.filter(function (p) { return p.vantail === v && /^Traverse basse/.test(p.element); })[0].longueur; };
+    if (tr.length !== 3 || tr.some(function (p) { return p.longueur !== tb(p.vantail); }))
+      ko.push(t[2] + ' longueurs ' + tr.map(function (p) { return p.longueur; }).join(' '));
+    // Parcloses des champs : hauteur totale = parclose sans traverse − vue
+    var h0 = r0.champs.parcloses[0], hs = r.champs.parcloses;
+    if (hs.length !== 2 || Calcul.arrondi(hs[0] + hs[1] + t[3], 1) !== h0) ko.push(t[2] + ' champs ' + hs.join(' + ') + ' + ' + t[3] + ' ≠ ' + h0);
+    if (r.champs.axes[0] !== 1000) ko.push(t[2] + ' axe ' + r.champs.axes[0]);
+  });
+  if (ko.length) { echecsU++; console.log('✗ Traverses lot B : ' + ko.join(' ; ')); }
+  else console.log('Traverses lot B : Presto 25 et 25/50 (32852, 02535), Unico 522702ZM et 530712ZM conformes');
 })();
 // Lot E (07/12/2026) : choix de serrure Unico
 (function () {

@@ -593,7 +593,7 @@
     var nb = Number(sel.value);
     document.getElementById('aideTraverses').textContent = dispo
       ? 'Même disposition sur tous les vantaux. Traverse à la largeur entre montants ; parcloses, joints et verres par champ.'
-      : 'Traverses : profils à fournir pour cette épaisseur (disponible en Presto corps 50 et en Unico).';
+      : 'Traverses : profils à fournir pour cette épaisseur.';
     [1, 2, 3].forEach(function (i) {
       var lab = document.querySelector('[data-traverse="' + i + '"]'), s2 = lab.querySelector('select');
       lab.hidden = !dispo || i > nb;

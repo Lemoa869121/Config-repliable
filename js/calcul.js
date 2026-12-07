@@ -526,7 +526,7 @@
         ' non vérifiée sur un exemple Forster : contrôlez les T / Z et les Din sur le schéma.');
     }
     if ((cfg.traverses || []).filter(Boolean).length && data.corps[cfg.corps]) {
-      if (!data.corps[cfg.corps].traverses) erreurs.push('Traverses : profils à fournir pour cette épaisseur de profils (disponible en corps 50).');
+      if (!data.corps[cfg.corps].traverses) erreurs.push('Traverses : profils à fournir pour cette épaisseur de profils.');
       else if (cfg.hauteur > 0) {
         var chv = champsVitres(cfg, data.corps[cfg.corps], cfg.hauteur - data.corps[cfg.corps].cotes.dormantHauteur);
         chv.erreurs.forEach(function (e) { erreurs.push(e); });

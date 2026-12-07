@@ -152,6 +152,10 @@ face à face, coupés 90° / 90°, à **H − 70**. Validé par Forster le 04/12
 
 ## 5 quinquies. Traverses intermédiaires (Presto, 02/12/2026)
 
+**07/12/2026** : traverses 32852 (vue 90) et 02535 (vue 60) aussi en **Presto 25 et 25/50** ; en Unico, en plus de 531752 / 531732,
+**522702ZM** (T 48, âme de 8, vue 48) et **530712ZM** (T 50 × 70, âme de 10, vue 50), toujours en ZM, ailettes toujours côté
+extérieur, proposées dans les trois corps Unico (corps à confirmer) ; pas encore de coupe Forster pour ces deux traverses.
+
 Source : objet XG61202A Pos 002 (I 4+0, 2830 × 2720, traverses 32852 et 02535) et consigne Forster du 02/12/2026
 (« la traverse fait la largeur entre les profils ouvrants, les parcloses font 2 fois la longueur de la traverse, les joints aussi »).
 - Saisie : nombre de traverses par vantail (0 à 3, même disposition sur tous les vantaux), article de chaque traverse de bas en haut,

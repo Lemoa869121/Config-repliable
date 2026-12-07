@@ -111,6 +111,14 @@ for _k in unico['corps']:
     unico['corps'][_k]['cotes']['basVisible'] = 90
     unico['corps'][_k]['traverses'] = {'531752': {'ref': '531752', 'designation': 'UNICO T 90MM (70MM)', 'vue': 90, 'libelle': '531752 – Unico T 90 mm, vue 90 mm'}, '531732': {'ref': '531732', 'designation': 'UNICO T 70MM (70MM)', 'vue': 70, 'libelle': '531732 – Unico T 70 mm, vue 70 mm'}}
     unico['corps'][_k]['traversesSource'] = 'Objet UP (Forster Pro, 02/12/2026) : porte Unico 50 1 vantail 1000 × 2000, traverses 531752 et 531732 ; vues déduites des parcloses (2 × 840 + 90 = 2 × 850 + 70 = Hv − 175)'
+# Traverses fines (consigne du 07/12/2026) : toujours en ZM, ailettes toujours côté extérieur ; vue = largeur des ailettes
+for _k in unico['corps']:
+    unico['corps'][_k]['traverses']['522702ZM'] = {'ref': '522702ZM', 'designation': 'UNICO T 48MM AME 8MM ZM', 'vue': 48,
+        'libelle': '522702ZM – Unico T 48 (âme de 8), vue 48 mm, ailettes côté extérieur',
+        'source': 'Croquis Forster du 04/12/2026 (20 / 8 / 20 = 48) ; ZM obligatoire, ailettes à l\'extérieur (07/12/2026) ; corps à confirmer'}
+    unico['corps'][_k]['traverses']['530712ZM'] = {'ref': '530712ZM', 'designation': 'UNICO T 50X70MM AME 10MM ZM', 'vue': 50,
+        'libelle': '530712ZM – Unico T 50 × 70 (âme de 10), vue 50 mm, ailettes côté extérieur',
+        'source': 'Croquis Forster du 04/12/2026 (20 / 10 / 20 = 50, hauteur 70) ; ZM obligatoire, ailettes à l\'extérieur (07/12/2026) ; corps à confirmer'}
 unico['arrondiVerre'] = 'inferieur'
 unico['limites'] = {k:v for k,v in unico['limites'].items() if v is not None}
 unico['limites']['controleLargeur']='vantail'

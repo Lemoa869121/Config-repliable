@@ -126,7 +126,23 @@
         "jointBattueConstante": 80,
         "basVisible": 60
       },
-      "remarqueLibelle": "Presto 20 renommé Presto 25 le 04/12/2026 (libellé seul ; code interne « 20 » conservé)"
+      "remarqueLibelle": "Presto 20 renommé Presto 25 le 04/12/2026 (libellé seul ; code interne « 20 » conservé)",
+      "traverses": {
+        "32852": {
+          "ref": "32852",
+          "designation": "PRESTO T 90MM (50MM)",
+          "vue": 90,
+          "libelle": "32852 – Presto T 90 mm (corps 50), vue 90 mm",
+          "source": "Consigne Forster du 07/12/2026 : Presto 25 et 25/50, traverses 02535 et 32852 (comme le corps 50)"
+        },
+        "02535": {
+          "ref": "02535",
+          "designation": "NORM T 40MM (PROFONDEUR 50MM)",
+          "vue": 60,
+          "libelle": "02535 – Norm T 40 mm, profondeur 50, vue 60 mm",
+          "source": "Consigne Forster du 07/12/2026 : Presto 25 et 25/50, traverses 02535 et 32852 (comme le corps 50)"
+        }
+      }
     },
     "20-50": {
       "libelle": "Corps de 25, profil serrure en 50",
@@ -178,7 +194,23 @@
         "longueur": "hauteur de baie",
         "position": "1 seul vantail d'un côté → montant de ce vantail côté rencontre ; sinon dernier vantail du groupe gauche côté rencontre ; tout d'un côté → montant du dernier vantail côté dormant opposé (règle Forster du 13/11/2026)"
       },
-      "remarqueLibelle": "Presto 20 renommé Presto 25 le 04/12/2026 (libellé seul ; code interne « 20 » conservé)"
+      "remarqueLibelle": "Presto 20 renommé Presto 25 le 04/12/2026 (libellé seul ; code interne « 20 » conservé)",
+      "traverses": {
+        "32852": {
+          "ref": "32852",
+          "designation": "PRESTO T 90MM (50MM)",
+          "vue": 90,
+          "libelle": "32852 – Presto T 90 mm (corps 50), vue 90 mm",
+          "source": "Consigne Forster du 07/12/2026 : Presto 25 et 25/50, traverses 02535 et 32852 (comme le corps 50)"
+        },
+        "02535": {
+          "ref": "02535",
+          "designation": "NORM T 40MM (PROFONDEUR 50MM)",
+          "vue": 60,
+          "libelle": "02535 – Norm T 40 mm, profondeur 50, vue 60 mm",
+          "source": "Consigne Forster du 07/12/2026 : Presto 25 et 25/50, traverses 02535 et 32852 (comme le corps 50)"
+        }
+      }
     }
   },
   "accessoires": {
