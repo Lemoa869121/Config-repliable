@@ -246,7 +246,7 @@ k = vantaux à gauche, m = à droite, n = k + m, L = largeur de baie.
 | GJ10530FO (pênes bas) | floor(n/2) |
 | 10500A/600, GH10430R, GH10430DC, GHPG16 | barres de 6000 mm : arrondi supérieur de L / 6000 |
 | GJ10530B (sets de 4 supports) | 1 support à chaque bout + 1 tous les 500 mm = ceil(L / 500) + 1 supports → arrondi supérieur ÷ 4 |
-| GJ10530GS-6, GH10430LSB, NM_FMF15_001 | 1 chacun |
+| GH10430LSB, NM_FMF15_001 | 1 chacun (le GJ10530GS-6 passe dans le kit de gabarit, §8 quinquies) |
 
 Vérification : les quantités dépendant du nombre de vantaux redonnent les 40 devis Slidsoft.
 
@@ -275,6 +275,24 @@ Limites propres au FMF 100 (fiche Slidsoft), bloquantes : 3 à 8 vantaux, largeu
 pas de nombre pair de vantaux des deux côtés (4+2, 2+2, 6+0…).
 
 Vérification : 80 / 80 devis Slidsoft retrouvés (hors barres de 3 m que Slidsoft utilise jusqu'à 3000 mm).
+
+## 8 bis-2. Choix de la quincaillerie par gamme (07/12/2026)
+
+- **Presto : FMF 150 interdit** (consigne Forster) – le choix est grisé, FMF 100 par défaut ; une ancienne saisie FMF 150
+  est refusée avec un message. Les règles FMF 150 Presto restent dans le code et dans les tests (réactivables).
+  Conséquence : en Presto, les répartitions hors FMF 100 (moins de 3 ou plus de 8 vantaux, pair des deux côtés : 2+0, 2+2, 4+0…)
+  ne peuvent être chiffrées qu'en « sans quincaillerie ».
+- Unico : FMF 150 ; FMF 100 à venir (lot D, après la séance Mantion).
+
+## 8 quinquies. Kit de gabarit (07/12/2026)
+
+Toujours présent avec une quincaillerie, selon la quincaillerie choisie, **1 de chaque lorsque nécessaire** ; bloc à part
+« Kit de gabarit » à l'écran, dans le CSV et dans l'export Excel (absent en « sans quincaillerie »).
+- FMF 150 (Presto et Unico) : GJ10530GS-1 (paumelles), GJ10530GS-2 (montures, s'il y en a), GJ10530GS-6 (perçage du joint).
+  Désignations GS-1 / GS-2 à confirmer.
+- FMF 100 (notice NM_FMF10_001 p. 16) : GJ10430GS-1 (paumelles du 1er vantail), GJ10430GS-2 (montures EH / IH),
+  GJ10430GS-3 (paumelles intermédiaires, dès 3 vantaux d'un côté), GJ10530GS-6 (perçage du joint pour les pènes).
+  Remplace le GJ10430GS-4 compté jusque-là.
 
 ## 8 ter. Serrurerie (Presto standard)
 

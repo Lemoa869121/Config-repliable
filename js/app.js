@@ -397,6 +397,16 @@
         }).join('') + '</tbody></table></section>');
     }
 
+    // Kit de gabarit (toujours présent avec une quincaillerie, selon la quincaillerie choisie)
+    if (r.gabarit && r.gabarit.lignes.length) {
+      html.push('<section class="section"><div class="bandeau">Kit de gabarit <span class="note">' + esc(r.gabarit.libelle) + ' – 1 de chaque lorsque nécessaire</span></div>' +
+        '<table><thead><tr><th>Réf.</th><th>Désignation</th><th class="n">Qté</th><th>Unité</th></tr></thead><tbody>' +
+        r.gabarit.lignes.map(function (a) {
+          return '<tr><td class="ref">' + esc(a.ref) + '</td><td>' + esc(a.designation) + '</td><td class="n">' + nf(a.qte) +
+            '</td><td>' + a.unite + '</td></tr>';
+        }).join('') + '</tbody></table></section>');
+    }
+
     // Verres
     html.push('<section class="section"><div class="bandeau">Remplissage</div>' +
       '<table><thead><tr><th>Remplissage</th><th class="n">Qté</th><th class="n">Largeur</th><th class="n">Hauteur</th><th class="n">m² / pièce</th><th class="n">m² total</th></tr></thead><tbody>' +
@@ -442,6 +452,12 @@
       lignes.push(['QUINCAILLERIE – ' + r.libelleQuincaillerie]);
       lignes.push(['Réf.', 'Désignation', 'Qté', 'Unité']);
       r.quincaillerie.forEach(function (a) { lignes.push([a.ref, a.designation, a.qte, a.unite]); });
+    }
+    if (r.gabarit && r.gabarit.lignes.length) {
+      lignes.push([]);
+      lignes.push(['KIT DE GABARIT – ' + r.gabarit.libelle]);
+      lignes.push(['Réf.', 'Désignation', 'Qté', 'Unité']);
+      r.gabarit.lignes.forEach(function (a) { lignes.push([a.ref, a.designation, a.qte, a.unite]); });
     }
     lignes.push([]);
     lignes.push(['REMPLISSAGE']);
@@ -552,11 +568,18 @@
     document.getElementById('blocSerrure').hidden = unico;
     document.getElementById('blocCremone').hidden = unico;
     document.getElementById('blocFerrureUnico').hidden = !unico;
-    var r100 = form.querySelector('input[name=quincaillerie][value=fmf100]');
-    r100.disabled = unico;
+    // Unico : FMF 150 seulement (FMF 100 à venir) ; Presto : FMF 150 interdit (consigne du 04/12/2026), FMF 100 seulement
+    var r100 = form.querySelector('input[name=quincaillerie][value=fmf100]'),
+        r150 = form.querySelector('input[name=quincaillerie][value=fmf150]');
+    r100.disabled = unico; r150.disabled = !unico;
     document.getElementById('choixFmf100').classList.toggle('inactif', unico);
-    if (unico && r100.checked) form.querySelector('input[name=quincaillerie][value=fmf150]').checked = true;
-    document.getElementById('aideQuincaillerie').hidden = !unico;
+    document.getElementById('choixFmf150').classList.toggle('inactif', !unico);
+    if (unico && r100.checked) r150.checked = true;
+    if (!unico && r150.checked) r100.checked = true;
+    document.getElementById('aideQuincaillerie').textContent = unico
+      ? 'Unico : FMF 150 selon le dossier Forster Pro (rail, bandeau, profil bas, joint et seuil à la longueur réelle). FMF 100 à venir.'
+      : 'Presto : FMF 150 interdit. FMF 100 : 3 à 8 vantaux, pas de nombre pair des deux côtés (2+0, 2+2…) – sinon « sans quincaillerie ».';
+    document.getElementById('aideQuincaillerie').hidden = false;
   }
 
   /* Traverses : liste des articles (de bas en haut) et hauteurs de verre imposées */

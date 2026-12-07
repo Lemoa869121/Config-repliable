@@ -229,11 +229,25 @@
       [a.paumellesGauche, hol], [a.paumellesDroite, hor],
       [a.supports, Math.ceil(nbSupports / q.supports.parSet)],
       [a.aimant, Math.floor(n / 2) + 1], [a.pene, Math.floor(n / 2)],
-      [a.gabarit, 1], [a.emballage, 1], [a.notice, 1]
+      [a.emballage, 1], [a.notice, 1]
     ];
     return lignes.filter(function (l) { return l[1] > 0; }).map(function (l) {
       return { ref: l[0].ref, designation: l[0].designation, qte: l[1], unite: 'Pce' };
     });
+  }
+
+  /* ---------- Kit de gabarit (consigne du 07/12/2026) ----------
+   * Toujours présent avec une quincaillerie, selon la quincaillerie choisie ; 1 de chaque article lorsque nécessaire :
+   * paumelles (toujours), montures (s'il y en a), paumelles intermédiaires (FMF 100 : à partir de 3 vantaux d'un côté),
+   * joint cache-poussière (toujours, perçage pour le passage des pènes). */
+  function kitGabarit(q, k, m, sens, fmf100) {
+    var kit = q && q.kitGabarit;
+    if (!kit) return null;
+    var montures = fmf100 ? Math.floor((k + m) / 2) : montagesFMF150(k, m, sens).montures;
+    var besoin = { paumelles: true, montures: montures > 0, paumellesIntermediaires: Math.max(k, m) >= 3, joint: true };
+    return { libelle: kit.libelle, lignes: kit.articles.filter(function (a) { return besoin[a.condition] !== false; }).map(function (a) {
+      return { ref: a.ref, designation: a.designation, qte: 1, unite: 'Pce' };
+    }) };
   }
 
   /* ---------- Quincaillerie FMF 150 en Unico (dossier Forster Pro du 19/11/2026) ----------
@@ -302,7 +316,6 @@
       [a.montureIntermediaire, montures - eh], [a.montureExtremite, eh],
       [a.charniereM12, montures], [a.charniereGraisseur, 2 * n + 2 * cotes + eh],
       [a.aimant26, montures], [a.aimant60, impairs3],
-      [a.gabarit, 1],
       [murale ? a.emballageMural : a.emballagePlafond, emballage],
       [a.notice, 1]
     ];
@@ -467,7 +480,9 @@
     }
     if (cfg.quincaillerie && cfg.quincaillerie !== 'aucune') {
       var qc = data.quincailleries && data.quincailleries[cfg.quincaillerie];
-      if (!qc) {
+      if (data.quincailleriesBloquees && data.quincailleriesBloquees[cfg.quincaillerie]) {
+        erreurs.push(data.quincailleriesBloquees[cfg.quincaillerie]);
+      } else if (!qc) {
         erreurs.push(data.gamme === 'unico' ? 'Quincaillerie non disponible en Unico (seul le FMF 150 du dossier Forster Pro est prévu).'
           : 'Quincaillerie non disponible pour le moment.');
       } else if (qc.limites) {
@@ -740,6 +755,9 @@
       libelleQuincaillerie = q100.libelle + ' – fixation ' + (cfg.fixation === 'plafond' ? 'plafond' : 'murale');
     }
 
+    var gabarit = cfg.quincaillerie && cfg.quincaillerie !== 'aucune' && data.quincailleries ?
+      kitGabarit(data.quincailleries[cfg.quincaillerie], k, m, cfg.sens, cfg.quincaillerie === 'fmf100') : null;
+
     // Débit regroupé (article + longueur + coupe)
     var debit = [];
     pieces.forEach(function (pc) {
@@ -866,6 +884,7 @@
       barres: barres,
       accessoires: accessoires,
       quincaillerie: quincaillerie,
+      gabarit: gabarit,
       libelleQuincaillerie: libelleQuincaillerie,
       fermeture: ferm,
       parclosage: { choix: choixParclosage, combinaisons: combinaisons },
@@ -877,6 +896,7 @@
     calculer: calculer,
     dinVantaux: dinVantaux,
     montantsVantaux: montantsVantaux,
+    kitGabarit: kitGabarit,
     centrePaire: centrePaire,
     decouperSurAxes: decouperSurAxes,
     quincaillerieFMF150: quincaillerieFMF150,

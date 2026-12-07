@@ -7,6 +7,10 @@ var racine = path.join(__dirname, '..');
 var Calcul = require(path.join(racine, 'js', 'calcul.js'));
 var verifier = require(path.join(__dirname, 'verifier.js'));
 var data = JSON.parse(fs.readFileSync(path.join(racine, 'data', 'presto.json'), 'utf8'));
+// FMF 150 interdit en Presto depuis le 04/12/2026 : les règles FMF 150 restent dans le code et sont testées ici
+// sans le blocage ; le blocage lui-même est contrôlé plus bas (« Lot C »)
+var blocagesPresto = data.quincailleriesBloquees;
+delete data.quincailleriesBloquees;
 var jeu = JSON.parse(fs.readFileSync(path.join(__dirname, 'cas-pdf.json'), 'utf8'));
 
 var res = verifier(Calcul, data, jeu);
@@ -45,7 +49,9 @@ var fmf = JSON.parse(fs.readFileSync(path.join(__dirname, 'cas-fmf150.json'), 'u
 var q = JSON.parse(fs.readFileSync(path.join(racine, 'data', 'fmf150.json'), 'utf8'));
 var echecsFmf = 0;
 fmf.cas.forEach(function (cas) {
-  var lignes = Calcul.quincaillerieFMF150(cas.gauche, cas.droite, cas.sens, cas.largeurSlidsoft, q);
+  // Gabarit GJ10530GS-6 des devis : désormais dans le kit de gabarit (07/12/2026)
+  var lignes = Calcul.quincaillerieFMF150(cas.gauche, cas.droite, cas.sens, cas.largeurSlidsoft, q)
+    .concat(Calcul.kitGabarit(q, cas.gauche, cas.droite, cas.sens, false).lignes);
   var ecarts = Object.keys(cas.attendu).filter(function (ref) {
     var l = lignes.filter(function (x) { return x.ref === ref; })[0];
     return (l ? l.qte : 0) !== cas.attendu[ref];
@@ -67,7 +73,8 @@ var q100 = JSON.parse(fs.readFileSync(path.join(racine, 'data', 'fmf100.json'), 
 var echecs100 = 0;
 fmf100.cas.forEach(function (cas) {
   var lignes = Calcul.quincaillerieFMF100(cas.gauche, cas.droite, cas.largeurSlidsoft, cas.fixation, q100);
-  var ecarts = Object.keys(cas.attendu).filter(function (ref) {
+  // GJ10430GS-4 des devis Slidsoft remplacé par le kit de gabarit de la notice (GS-1 / GS-2 / GS-3 + GJ10530GS-6), 07/12/2026
+  var ecarts = Object.keys(cas.attendu).filter(function (ref) { return ref !== 'GJ10430GS-4'; }).filter(function (ref) {
     var l = lignes.filter(function (x) { return x.ref === ref; })[0];
     return (l ? l.qte : 0) !== cas.attendu[ref];
   });
@@ -220,6 +227,27 @@ c20.cas.forEach(function (cas) {
   if (ko.length) { echecs20++; console.log('✗ ' + cas.position); ko.forEach(function (x) { console.log('    ✗ ' + x); }); }
 });
 console.log('Corps 20 / mixte 20-50 : ' + (echecs20 ? echecs20 + ' position(s) en écart' : c20.cas.length + ' positions, ' + controles20 + ' contrôles OK'));
+
+// ---------- Lot C (07/12/2026) : FMF 150 bloqué en Presto, kit de gabarit selon la quincaillerie ----------
+(function () {
+  var ko = [], d = Object.assign({}, data, { quincailleriesBloquees: blocagesPresto, quincailleries: { fmf150: q, fmf100: q100 } });
+  var base = { corps: '50', sens: 'int', gauche: 3, droite: 2, largeur: 4500, hauteur: 2400, remplissage: '9', serrure: '1pt', cremone: 'levier', fixation: 'murale' };
+  var r150 = Calcul.calculer(Object.assign({}, base, { quincaillerie: 'fmf150' }), d);
+  if (r150.ok || !/FMF 150 interdit/.test(r150.erreurs.join(' '))) ko.push('FMF 150 accepté en Presto');
+  var r100 = Calcul.calculer(Object.assign({}, base, { quincaillerie: 'fmf100' }), d);
+  var g100 = r100.ok && r100.gabarit ? r100.gabarit.lignes.map(function (l) { return l.ref + '×' + l.qte; }).join(' ') : r100.erreurs;
+  if (g100 !== 'GJ10430GS-1×1 GJ10430GS-2×1 GJ10430GS-3×1 GJ10530GS-6×1') ko.push('kit FMF 100 : ' + g100);
+  if (r100.ok && r100.quincaillerie.some(function (l) { return /GS-/.test(l.ref); })) ko.push('gabarit encore dans la quincaillerie');
+  var r0 = Calcul.calculer(Object.assign({}, base, { quincaillerie: 'aucune' }), d);
+  if (!r0.ok || r0.gabarit) ko.push('kit présent sans quincaillerie');
+  var g150 = Calcul.kitGabarit(q, 3, 2, 'int', false).lignes.map(function (l) { return l.ref; }).join(' ');
+  if (g150 !== 'GJ10530GS-1 GJ10530GS-2 GJ10530GS-6') ko.push('kit FMF 150 : ' + g150);
+  // FMF 100, 3 vantaux d'un seul côté au plus 2 → pas de GS-3 (paumelles intermédiaires)
+  var g21 = Calcul.kitGabarit(q100, 2, 1, 'int', true).lignes.map(function (l) { return l.ref; }).join(' ');
+  if (/GS-3/.test(g21)) ko.push('GS-3 en 2+1 : ' + g21);
+  if (ko.length) { echecsFmf++; console.log('✗ Lot C : ' + ko.join(' ; ')); }
+  else console.log('Lot C : FMF 150 bloqué en Presto, kit de gabarit selon la quincaillerie (FMF 100 notice, FMF 150 GS-1 / 2 / 6)');
+})();
 
 // ---------- Montures et paumelles FMF 150 : nomenclature Forster « Le repliable » (02/12/2026) ----------
 var nomen = JSON.parse(fs.readFileSync(path.join(__dirname, 'cas-nomenclature-fmf150.json'), 'utf8'));

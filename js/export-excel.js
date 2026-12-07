@@ -50,7 +50,7 @@
         emplacement: lieu, anglePrimaire1: a[0], anglePrimaire2: a[1], angleSecondaire1: 90, angleSecondaire2: 90 };
       lignes.push(index[cle]);
     });
-    (r.accessoires.concat(r.fermeture ? r.fermeture.lignes : [], r.quincaillerie || [])).forEach(function (x) {
+    (r.accessoires.concat(r.fermeture ? r.fermeture.lignes : [], r.quincaillerie || [], r.gabarit ? r.gabarit.lignes : [])).forEach(function (x) {
       if (x.unite === 'ML') {
         lignes.push({ article: x.ref, longueur: Math.round(x.qte * 1000), quantite: 1, formule: 'Fixed Length', emplacement: 'Free', auMetre: true });
       } else {

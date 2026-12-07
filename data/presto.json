@@ -935,5 +935,8 @@
         3
       ]
     ]
+  },
+  "quincailleriesBloquees": {
+    "fmf150": "FMF 150 interdit en Presto (consigne Forster du 04/12/2026) : choisir le FMF 100 ou « sans quincaillerie »."
   }
 }
