@@ -42,6 +42,7 @@
       quincaillerie: f.get('quincaillerie') || 'aucune',
       fixation: f.get('fixation') || 'murale',
       serrure: f.get('serrure') || '1pt',
+      serrureUnico: f.get('serrureUnico') || '',
       cremone: (form.querySelector('input[name=cremone]:checked') || {}).value || 'levier'
     };
   }
@@ -621,9 +622,23 @@
     if (g0 !== gammeAffichee || !data) majGamme(g0);
     var v = lireFormulaire();
     if (v.gamme === 'unico') {
-      var fu = data.fermeture.ferrures[data.fermeture.ferrureParCorps[v.corps]];
-      document.getElementById('aideFerrureUnico').textContent = (fu ? fu.libelle + '. ' : '') +
-        'Ferrure du dossier Forster Pro, imposée par l\'épaisseur des profils (pas de choix serrure / crémone en Unico).';
+      // Serrure Unico au choix (07/12/2026) : sans / 1 point / 3 points selon le corps (pas de 3 points en corps 30)
+      var cleF = data.fermeture.ferrureParCorps[v.corps], opts = (data.fermeture.serrures || {})[cleF] || [];
+      var zone = document.getElementById('choixSerrureUnico');
+      if (zone.dataset.sig !== cleF) {
+        var memoS = v.serrureUnico || (lireStockage() || {}).serrureUnico;
+        var choisi = opts.some(function (o) { return o.cle === memoS; }) ? memoS : (opts.filter(function (o) { return o.defaut; })[0] || {}).cle;
+        zone.innerHTML = opts.map(function (o) {
+          return '<label class="choix"><input type="radio" name="serrureUnico" value="' + esc(o.cle) + '"' + (o.cle === choisi ? ' checked' : '') + '> ' + esc(o.libelle) + '</label>';
+        }).join('');
+        zone.dataset.sig = cleF;
+        v.serrureUnico = choisi;
+      }
+      var paireU = Calcul.portePaire(v.gauche, v.droite) && v.gauche + v.droite > 0;
+      zone.classList.toggle('inactif', paireU);
+      document.getElementById('aideFerrureUnico').textContent = paireU
+        ? 'Porte paire : kits serrure WSS à la place de la serrure choisie.'
+        : 'Sans serrure : ni serrure, ni verrouillage des vantaux. 3 points impossible en corps 30.';
     }
     document.getElementById('blocFixation').hidden = v.quincaillerie !== 'fmf100';
     majParclosage(v);

@@ -397,10 +397,20 @@
 
   /* ---------- Ferrure Unico (dossier Forster Pro du 19/11/2026) ----------
    * Quantité = fixe + parPaire × P, avec P = floor(n / 2). Pas de choix serrure / crémone en Unico. */
+  /* Choix de serrure Unico (07/12/2026) : sans / 1 point / 3 points selon le corps (data/fermeture-unico.json « serrures ») */
+  function serrureUnico(cfg, f) {
+    var liste = f.serrures && f.serrures[f.ferrureParCorps[cfg.corps]];
+    if (!liste) return null;
+    return liste.filter(function (o) { return o.cle === cfg.serrureUnico; })[0] || liste.filter(function (o) { return o.defaut; })[0];
+  }
+
   function fermetureUnico(cfg, f) {
     var fe = f.ferrures[f.ferrureParCorps[cfg.corps]];
     var P = Math.floor((cfg.gauche + cfg.droite) / 2);
     var kw = f.kitsWSS ? kitsWSS(cfg, f.kitsWSS, 'unico') : null;
+    var su = serrureUnico(cfg, f);
+    // Sans serrure (hors porte paire) : ni serrure, ni verrouillage des vantaux, ni kits crémone WSS
+    var sans = su && su.sansVerrouillage && !(kw && kw.paire);
     var lignes = [], index = {};
     function ajouter(ref, designation, qte, groupe, aConfirmer) {
       if (!(qte > 0)) return;
@@ -409,6 +419,8 @@
       lignes.push(index[ref]);
     }
     fe.articles.forEach(function (a) {
+      if (su && a.groupe === 'Serrure') return;  // remplacée par la serrure choisie
+      if (sans && a.groupe === 'Verrouillage des vantaux') return;
       // Porte paire : kits serrure WSS à la place de la serrure du dossier ; pièces WSS provisoires (XA…) remplacées par les kits crémone
       if (kw && kw.paire && a.groupe === 'Serrure') return;
       if (kw && /^XA\d+/.test(a.ref)) return;
@@ -416,8 +428,10 @@
       if (kw && kw.kitsCremone > 0 && a.ref === '987081') return;
       ajouter(a.ref, a.designation, (a.fixe || 0) + (a.parPaire || 0) * P, a.groupe, a.aConfirmer);
     });
-    if (kw) kw.lignes.forEach(function (l) { ajouter(l.article.ref, l.article.designation, l.qte, l.groupe); });
-    var libelle = kw && kw.paire ? kw.kitsSerrure + ' kit(s) serrure WSS (porte paire) – ' + fe.libelle.replace(/ \(.*\)$/, '') : fe.libelle;
+    if (su && !(kw && kw.paire)) su.articles.forEach(function (a) { ajouter(a.ref, a.designation, a.fixe || 1, a.groupe, a.aConfirmer); });
+    if (kw && !sans) kw.lignes.forEach(function (l) { ajouter(l.article.ref, l.article.designation, l.qte, l.groupe); });
+    var libelle = kw && kw.paire ? kw.kitsSerrure + ' kit(s) serrure WSS (porte paire) – ' + fe.libelle.replace(/ \(.*\)$/, '')
+      : su ? 'Unico ' + cfg.corps + ' – ' + su.libelle : fe.libelle;
     return { lignes: lignes, serrure: libelle, cremone: null, paires: P, unico: true, wss: kw };
   }
 
@@ -897,6 +911,7 @@
     dinVantaux: dinVantaux,
     montantsVantaux: montantsVantaux,
     kitGabarit: kitGabarit,
+    serrureUnico: serrureUnico,
     centrePaire: centrePaire,
     decouperSurAxes: decouperSurAxes,
     quincaillerieFMF150: quincaillerieFMF150,

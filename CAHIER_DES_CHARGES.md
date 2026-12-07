@@ -377,6 +377,17 @@ en morceaux égaux de 6000 mm maximum. Supports GJ10530B et GJ10530BP : ceil((L 
 compatible qu'avec un retrait entre 10 et 90 mm) ; embouts GJ10530EN : 2 ; montures et paumelles : règles du §8.
 Pas d'aimants, pênes bas, gabarit, emballage ni notice (absents du dossier). FMF 100 non prévu en Unico.
 
+### 13 bis. Serrure Unico au choix (07/12/2026)
+
+Bloc « Serrure » en Unico (articles de l'application Serrure STD, série Unico standard) :
+- corps 50 et 50+30 : sans serrure ; 1 point à mortaiser 987408 + gâche 987009 ; 1 point à rouleau 987404 + 987008 ;
+  3 points FFR018FND + kit FFR019FND (par défaut, comme le dossier) ; 3 points à rouleau Stremler FFR017FND ;
+- corps 30 : sans serrure ; 1 point 987499 (+ 907327 × 2, 907337 × 2, 987009, par défaut, comme le dossier) ; pas de 3 points ;
+- sans serrure : ni serrure, ni verrouillage des vantaux (plaques 987010 / 987011, attaches 987072, 987454, 987702, 987081,
+  987071, XA…), ni kits crémone WSS ;
+- porte paire : kits serrure WSS à la place de la serrure choisie (choix grisé).
+À confirmer : poignée / rosace avec les 1 point du corps 50 (aucune n'est ajoutée) ; désignation du 987008.
+
 ## 8 quater. Kits WSS – Presto et Unico (consignes Forster du 02/12/2026, `data/wss.json`)
 
 - Porte **paire** : nombre pair de vantaux des deux côtés (2+0, 4+0, 2+2, 2+4…). Sinon porte **impaire** (1+2, 3+2, 5+5…).

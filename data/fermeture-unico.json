@@ -136,5 +136,124 @@
     "50": "50",
     "30": "30",
     "50+30": "50"
+  },
+  "serrures": {
+    "source": "Choix de serrure Unico (consigne du 07/12/2026), articles de l'application Serrure STD (série Unico, standard) ; 3 points impossible en corps 30 ; sans serrure : ni serrure ni verrouillage des vantaux.",
+    "50": [
+      {
+        "cle": "aucune",
+        "libelle": "Sans serrure",
+        "articles": [],
+        "sansVerrouillage": true
+      },
+      {
+        "cle": "1pt-mortaiser",
+        "libelle": "1 point à mortaiser (987408)",
+        "articles": [
+          {
+            "ref": "987408",
+            "designation": "SERRURE 1 POINT A MORTAISER CP G/D W",
+            "fixe": 1,
+            "groupe": "Serrure"
+          },
+          {
+            "ref": "987009",
+            "designation": "GACHE",
+            "fixe": 1,
+            "groupe": "Serrure"
+          }
+        ]
+      },
+      {
+        "cle": "1pt-rouleau",
+        "libelle": "1 point à rouleau (987404)",
+        "articles": [
+          {
+            "ref": "987404",
+            "designation": "SERRURE 1 POINT A ROULEAU CP G/D 35",
+            "fixe": 1,
+            "groupe": "Serrure"
+          },
+          {
+            "ref": "987008",
+            "designation": "GACHE (SERRURE A ROULEAU 987404)",
+            "fixe": 1,
+            "aConfirmer": "Désignation déduite (987009 = gâche de la 987408)",
+            "groupe": "Serrure"
+          }
+        ]
+      },
+      {
+        "cle": "3pts-ffr018",
+        "libelle": "3 points pêne 1/2 tour, têtière filante (FFR018FND + kit FFR019FND)",
+        "defaut": true,
+        "articles": [
+          {
+            "ref": "FFR018FND",
+            "designation": "SERRURE 3PTS UNICO PENE 1/2 TOUR TETIERE FILANTE",
+            "fixe": 1,
+            "groupe": "Serrure"
+          },
+          {
+            "ref": "FFR019FND",
+            "designation": "KIT N°1 (POIGNEE) POUR SERRURE FFR018FND",
+            "fixe": 1,
+            "groupe": "Serrure",
+            "remarque": "Consigne Forster du 02/12/2026 : avec FFR018FND, kit FFR019FND et non 907350 / 907353 (incompatibles) ; quantité 1 comme en Presto"
+          }
+        ]
+      },
+      {
+        "cle": "3pts-ffr017",
+        "libelle": "3 points à rouleau Stremler (FFR017FND)",
+        "articles": [
+          {
+            "ref": "FFR017FND",
+            "designation": "SERRURE A ROULEAU STREMLER 3 POINTS UNICO",
+            "fixe": 1,
+            "groupe": "Serrure"
+          }
+        ]
+      }
+    ],
+    "30": [
+      {
+        "cle": "aucune",
+        "libelle": "Sans serrure",
+        "articles": [],
+        "sansVerrouillage": true
+      },
+      {
+        "cle": "1pt-corps30",
+        "libelle": "1 point corps de 30 (987499)",
+        "defaut": true,
+        "articles": [
+          {
+            "ref": "987499",
+            "designation": "SERRURE A MORTAISER SIMPLE, PC",
+            "fixe": 1,
+            "groupe": "Serrure"
+          },
+          {
+            "ref": "907327",
+            "designation": "POIGNEE INOX, RONDE",
+            "fixe": 2,
+            "groupe": "Serrure"
+          },
+          {
+            "ref": "907337",
+            "designation": "ROSACE POUR PZ, EN INOX BROSSE",
+            "fixe": 2,
+            "groupe": "Serrure"
+          },
+          {
+            "ref": "987009",
+            "designation": "GACHE",
+            "fixe": 1,
+            "groupe": "Serrure"
+          }
+        ]
+      }
+    ]
   }
 }

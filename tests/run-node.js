@@ -587,6 +587,36 @@ function arrondi2(x) { return Math.round(x * 100) / 100; }
   if (ko.length) { echecsU++; console.log('✗ Unico jambage : ' + ko.join(' ; ')); }
   else console.log('Unico n + 0 pair : jambage fixe 531750Z / 531730Z conforme (50, 30 et 50+30 version 50)');
 })();
+// Lot E (07/12/2026) : choix de serrure Unico
+(function () {
+  var ko = [];
+  function refs(cfg) {
+    var r = Calcul.calculer(Object.assign({ gamme: 'unico', sens: 'int', largeur: 3300, hauteur: 2500, remplissage: '24', quincaillerie: 'aucune' }, cfg), dataU);
+    return r.ok ? r.fermeture.lignes.map(function (l) { return l.ref; }) : ['ERREUR ' + r.erreurs];
+  }
+  var a = function (t, ok) { if (!ok) ko.push(t); };
+  var d50 = refs({ corps: '50', gauche: 2, droite: 1 });
+  a('défaut 50 = FFR018FND', d50.indexOf('FFR018FND') >= 0 && d50.indexOf('FFR019FND') >= 0);
+  var m = refs({ corps: '50', gauche: 2, droite: 1, serrureUnico: '1pt-mortaiser' });
+  a('1 pt mortaiser', m.indexOf('987408') >= 0 && m.indexOf('987009') >= 0 && m.indexOf('FFR018FND') < 0 && m.indexOf('987454') >= 0);
+  var ro = refs({ corps: '50+30', gauche: 2, droite: 1, serrureUnico: '1pt-rouleau' });
+  a('1 pt rouleau (50+30)', ro.indexOf('987404') >= 0 && ro.indexOf('987008') >= 0 && ro.indexOf('FFR018FND') < 0);
+  var st = refs({ corps: '50', gauche: 2, droite: 1, serrureUnico: '3pts-ffr017' });
+  a('3 pts Stremler', st.indexOf('FFR017FND') >= 0 && st.indexOf('FFR018FND') < 0 && st.indexOf('FFR019FND') < 0);
+  var sa = refs({ corps: '50', gauche: 3, droite: 2, serrureUnico: 'aucune' });
+  a('sans serrure 50 : ' + sa.join(' '), !sa.some(function (r) { return /^(FFR0|9874|98701|987072|987702|987081|F19\.)/.test(r); }));
+  var d30 = refs({ corps: '30', gauche: 2, droite: 1 });
+  a('défaut 30 = 987499', d30.indexOf('987499') >= 0);
+  var t30 = refs({ corps: '30', gauche: 2, droite: 1, serrureUnico: '3pts-ffr018' });
+  a('3 pts refusé en corps 30 (retour au 987499)', t30.indexOf('987499') >= 0 && t30.indexOf('FFR018FND') < 0);
+  var s30 = refs({ corps: '30', gauche: 2, droite: 1, serrureUnico: 'aucune' });
+  a('sans serrure 30 : ' + s30.join(' '), s30.indexOf('987499') < 0 && s30.indexOf('987071') < 0);
+  var p = refs({ corps: '50', gauche: 2, droite: 2, serrureUnico: 'aucune' });
+  a('porte paire : kits WSS gardés', p.some(function (r) { return /^F19\./.test(r); }) && p.indexOf('987408') < 0);
+  controlesU += 9;
+  if (ko.length) { echecsU++; console.log('✗ Serrure Unico : ' + ko.join(' ; ')); }
+  else console.log('Serrure Unico au choix : sans / 1 point (987408, 987404, 987499) / 3 points (FFR018FND, FFR017FND) conforme');
+})();
 // Unico porte paire (objet EZZSG, Unico I 2+2, 2840 × 2495, 24 mm, 04/12/2026)
 (function () {
   var ko = [];
