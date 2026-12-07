@@ -464,8 +464,12 @@ function arrondi2(x) { return Math.round(x * 100) / 100; }
   var d24 = Calcul.combinaisonsParclosage(24, p, 'acier')[0];
   if (d24.cle !== '901246|985302|905386') ko.push('défaut 24 mm acier : ' + d24.cle);
   if (Calcul.combinaisonsParclosage(24, p, 'alu')[0].parclose !== '901335') ko.push('défaut 24 mm alu');
-  if (Calcul.combinaisonsParclosage(24, p, 'inox')[0].parclose !== '901546') ko.push('défaut 24 mm inox');
-  for (var y = 20; y <= 47; y++) ['acier', 'inox', 'alu'].forEach(function (mt) {
+  // Parclose inox retirée (04/12/2026) : plus aucune parclose 9015xx, une saisie « inox » est calculée en acier avec une alerte
+  if (p.matieres.inox || Object.keys(p.parcloses).some(function (r) { return /^9015/.test(r); })) ko.push('inox encore présent');
+  if (Calcul.combinaisonsParclosage(24, p, 'inox')[0].parclose !== '901246') ko.push('ancienne saisie inox non ramenée en acier');
+  var rInox = Calcul.calculer({ gamme: 'unico', corps: '50', sens: 'ext', gauche: 2, droite: 1, largeur: 3300, hauteur: 2500, remplissage: '24', matiereParclose: 'inox' }, dataU);
+  if (!rInox.ok || !rInox.alertes.some(function (a) { return /inox/.test(a); })) ko.push('alerte inox absente');
+  for (var y = 20; y <= 47; y++) ['acier', 'alu'].forEach(function (mt) {
     var cs = Calcul.combinaisonsParclosage(y, p, mt);
     if (!cs.length) ko.push(y + ' mm ' + mt + ' : aucune combinaison');
     cs.forEach(function (c) { if (c.epaisseur + p.jointsExterieurs[c.jointExterieur].a1 + c.a2 + c.b !== 67) ko.push('somme ≠ 67 : ' + c.cle); });

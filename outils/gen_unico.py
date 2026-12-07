@@ -1,10 +1,10 @@
 import json
 # Parcloses Unico (tableau Forster unico 6.7.3 « vitrage à sec », V1.0 02-26)
 parcloses = {}
+# Parclose inox retirée de la configuration (consigne du 04/12/2026) : 901547, 901546, 901528, 901527, 901526
 fam = {'acier': ('901247','901246','901228','901227','901226'),
-       'inox':  ('901547','901546','901528','901527','901526'),
        'alu':   ('901336','901335','901328','901327','901326')}
-nom = {'acier':'PARCLOSE ACIER','inox':'PARCLOSE INOX','alu':'PARCLOSE ALUMINIUM'}
+nom = {'acier':'PARCLOSE ACIER','alu':'PARCLOSE ALUMINIUM'}
 for mat, refs in fam.items():
     for b, ref in zip((35,30,25,20,15), refs):
         parcloses[ref] = {'b': b, 'matiere': mat, 'designation': '%s %dX20MM' % (nom[mat], b)}
@@ -31,10 +31,10 @@ for b,d in imp.items():
         got=sorted(l[0] for l in tab if l[1]==ref and l[2]==je)
         assert got==sorted(ys),(b,a1,got)
 parclosage = {
-  'source': 'Forster unico 6.7.3 « Vitrage à sec » (parclosage_unico.pdf, V1.0 02-26), vitrage à sec seulement (choix Forster du 19/11/2026)',
+  'source': 'Forster unico 6.7.3 « Vitrage à sec » (parclosage_unico.pdf, V1.0 02-26), vitrage à sec seulement (choix Forster du 19/11/2026) ; parclose inox retirée le 04/12/2026',
   'remarque': 'Tableau théorique valable pour des parcloses affleurées. Chaque ligne : [épaisseur y, parclose, joint extérieur, joint intérieur, a2]. Vérifié : y + a1 + a2 + b = 67. Par défaut : joint extérieur 985302 (a1 = 5) d\'abord, puis la parclose la plus étroite (consigne du 19/11/2026) – redonne 901246 + 985302 + 905386 à 24 mm comme le dossier Forster Pro.',
   'epaisseurMin': 20, 'epaisseurMax': 47,
-  'matieres': {'acier':'Acier','inox':'Inox','alu':'Aluminium'},
+  'matieres': {'acier':'Acier','alu':'Aluminium'},
   'parcloses': parcloses, 'jointsExterieurs': jext, 'jointsInterieurs': jint,
   'priorite': {'jointsExterieurs':['985302','905812'], 'jointsInterieurs':['905884','905385','905386','905387'], 'parclose':'etroite'},
   'pontsFeuillure': [

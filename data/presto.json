@@ -90,7 +90,7 @@
       }
     },
     "20": {
-      "libelle": "Tout en corps de 20",
+      "libelle": "Tout en corps de 25",
       "source": "Liste de débit Forster corps 20 du 13/11/2026 (ouvrants égaux : cotes d'axe d'extrémité + 30, règle Forster)",
       "articles": {
         "dormant": {
@@ -125,10 +125,11 @@
         "verreHauteur": 101,
         "jointBattueConstante": 80,
         "basVisible": 60
-      }
+      },
+      "remarqueLibelle": "Presto 20 renommé Presto 25 le 04/12/2026 (libellé seul ; code interne « 20 » conservé)"
     },
     "20-50": {
-      "libelle": "Corps de 20, profil serrure en 50",
+      "libelle": "Corps de 25, profil serrure en 50",
       "source": "Liste de débit Forster mixte 20/50 du 13/11/2026",
       "articles": {
         "dormant": {
@@ -176,7 +177,8 @@
         "reductionLargeurVantail": 25,
         "longueur": "hauteur de baie",
         "position": "1 seul vantail d'un côté → montant de ce vantail côté rencontre ; sinon dernier vantail du groupe gauche côté rencontre ; tout d'un côté → montant du dernier vantail côté dormant opposé (règle Forster du 13/11/2026)"
-      }
+      },
+      "remarqueLibelle": "Presto 20 renommé Presto 25 le 04/12/2026 (libellé seul ; code interne « 20 » conservé)"
     }
   },
   "accessoires": {

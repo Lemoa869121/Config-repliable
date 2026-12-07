@@ -54,6 +54,9 @@ Arrondis : Lv au dixième ; verres au millimètre.
 
 ## 5 ter. Corps 20 et mixte « corps 20, profil serrure en 50 »
 
+**Libellé : « Presto 25 » depuis le 04/12/2026** (« Tout en corps de 25 », « Corps de 25, profil serrure en 50 ») ; seul le terme
+change, le code interne reste « 20 » et les calculs sont identiques.
+
 Source : liste de débit Forster corps 20 / mixte du 13/11/2026 (6 positions) et règles Forster du même jour.
 Articles corps 20 : dormant 32818 (L 44 BT50), T 32807, Z 32808 (T/Z 65), traverse basse 05535 (NORM H 60).
 Parcloses et joints : même tableau que le corps 50 (§5 bis).
@@ -322,8 +325,8 @@ et verre réduits de 20 mm ; même largeur de vantail.
 
 y + a1 + a2 + b = 67, y de 20 à 47 mm. Joint extérieur 905812 (a1 = 2) ou 985302 (a1 = 5) ; joint intérieur
 905884 (a2 3–4), 905385 (5–6), 905386 (7–8), 905387 (9–10). Parclose au choix : acier 901247 / 901246 / 901228 /
-901227 / 901226, inox 901547 / 901546 / 901528 / 901527 / 901526, aluminium 901336 / 901335 / 901328 / 901327 / 901326
-(b = 35 / 30 / 25 / 20 / 15). Par défaut : 985302 d'abord, puis la parclose la plus étroite (24 mm → 901246 + 985302
+901227 / 901226 ou aluminium 901336 / 901335 / 901328 / 901327 / 901326
+(b = 35 / 30 / 25 / 20 / 15) ; **parclose inox retirée le 04/12/2026** (une ancienne saisie inox est calculée en acier, avec une alerte). Par défaut : 985302 d'abord, puis la parclose la plus étroite (24 mm → 901246 + 985302
 + 905386, comme le dossier). Ponts de feuillure : 4 par vantail, 986701 jusqu'à 27 mm, 986702 au-delà.
 
 ### 13.3 Joints et boutons (en mm, déduits du dossier)

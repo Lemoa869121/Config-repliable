@@ -317,7 +317,7 @@
       html.push('<div class="alertes"><ul>' + alertes.map(function (a) { return '<li>' + esc(a) + '</li>'; }).join('') + '</ul></div>');
     }
     html.push('<div class="synthese">' +
-      tuile('Gamme', data.corps[e.corps].libelle.replace(/^Tout en corps/, 'Presto corps').replace(/^Corps de 20, profil serrure en 50$/, 'Presto 20 / 50')) +
+      tuile('Gamme', data.corps[e.corps].libelle.replace(/^Tout en corps/, 'Presto corps').replace(/^Corps de 25, profil serrure en 50$/, 'Presto 25 / 50')) +
       tuile('Configuration', (e.sens === 'ext' ? 'Ext.' : 'Int.') + ' ' + e.gauche + ' + ' + e.droite) +
       tuile('Vantaux', r.cotes.n) +
       tuile('Baie', nf(e.largeur) + ' × ' + nf(e.hauteur)) +
@@ -541,7 +541,7 @@
     // Ordre d'affichage fixe (les clés numériques d'un objet JSON sont réordonnées par le navigateur)
     var cles = (unico ? ['50', '30', '50+30'] : ['50', '20', '20-50']).filter(function (c) { return data.corps[c]; });
     bloc.innerHTML = '<legend class="libelle">Épaisseur des profils</legend>' + cles.map(function (c) {
-      var lib = unico ? data.corps[c].libelle : { '50': 'Tout en corps de 50', '20': 'Tout en corps de 20', '20-50': 'Corps de 20, profil serrure en 50' }[c] || data.corps[c].libelle;
+      var lib = unico ? data.corps[c].libelle : { '50': 'Tout en corps de 50', '20': 'Tout en corps de 25', '20-50': 'Corps de 25, profil serrure en 50' }[c] || data.corps[c].libelle;
       return '<label class="choix"><input type="radio" name="corps" value="' + esc(c) + '"' + ((cles.indexOf(actuel) >= 0 ? c === actuel : c === cles[0]) ? ' checked' : '') + '> ' + esc(lib) + '</label>';
     }).join('');
     var rp = form.elements.remplissage, pc = data.parclosage;

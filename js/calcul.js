@@ -436,6 +436,9 @@
     var erreurs = [], alertes = [];
     var lim = data.limites || {};
     var n = cfg.gauche + cfg.droite;
+    // Parclose inox retirée de la configuration (04/12/2026) : une ancienne saisie inox est calculée en acier
+    if (data.parclosage && data.parclosage.matieres && cfg.matiereParclose && !data.parclosage.matieres[cfg.matiereParclose])
+      alertes.push('Parclose « ' + cfg.matiereParclose + ' » plus proposée : calcul en ' + data.parclosage.matieres[Object.keys(data.parclosage.matieres)[0]].toLowerCase() + '.');
     if (!(cfg.largeur > 0)) erreurs.push('Indiquez la largeur de baie.');
     if (!(cfg.hauteur > 0)) erreurs.push('Indiquez la hauteur de baie.');
     if (n < (lim.vantauxMin || 2)) erreurs.push('Il faut au moins ' + (lim.vantauxMin || 2) + ' vantaux.');
