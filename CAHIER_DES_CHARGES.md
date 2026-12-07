@@ -150,6 +150,13 @@ face à face, coupés 90° / 90°, à **H − 70**. Validé par Forster le 04/12
 - Répartitions autres que A 2+2 Presto et I 2+2 Unico : alerte « règle étendue, à contrôler ».
 - Coupe : nœud « jonction-paire » relevé sur XG60330A (Presto ext.) et EZZSG (Unico int.) ; Presto int. et Unico ext. : dessin manquant.
 
+## 5 octies. Texte « ce qui a été chiffré » (07/12/2026)
+
+Quelques lignes générées par le calcul, en tête des résultats, à l'impression et dans le CSV : configuration (gamme, corps,
+sens, répartition, baie) ; formules Lv et Hv avec les valeurs ; particularités (jambage, porte paire, traverses et leurs cotes) ;
+remplissage (verres, parclose, joints) ; nombre de pièces et de barres ; serrurerie ; quincaillerie et kit de gabarit ;
+points à contrôler (alertes). Le schéma n'affiche plus de poignée en Unico sans serrure.
+
 ## 5 quinquies. Traverses intermédiaires (Presto, 02/12/2026)
 
 **07/12/2026** : traverses 32852 (vue 90) et 02535 (vue 60) aussi en **Presto 25 et 25/50** ; en Unico, en plus de 531752 / 531732,

@@ -611,6 +611,22 @@ function arrondi2(x) { return Math.round(x * 100) / 100; }
   if (ko.length) { echecsU++; console.log('✗ Traverses lot B : ' + ko.join(' ; ')); }
   else console.log('Traverses lot B : Presto 25 et 25/50 (32852, 02535), Unico 522702ZM et 530712ZM conformes');
 })();
+// Lot G (07/12/2026) : texte « ce qui a été chiffré »
+(function () {
+  var ko = [];
+  var r = Calcul.calculer({ gamme: 'presto', corps: '50', sens: 'int', gauche: 4, droite: 0, largeur: 2830, hauteur: 2720, remplissage: '9', quincaillerie: 'aucune', serrure: '1pt' }, data);
+  var t = r.explication.join('\n');
+  ['4 vantaux (4 repliés à gauche + 0 à droite)', 'Lv = (2830 − 120) / 4 + 30 = 707,5 mm', 'montant 32851', 'RR50502', 'Sans quincaillerie']
+    .forEach(function (x) { if (t.indexOf(x) < 0) ko.push('XG61202A : « ' + x + ' »'); });
+  var ru = Calcul.calculer({ gamme: 'unico', corps: '50', sens: 'int', gauche: 2, droite: 2, largeur: 2840, hauteur: 2495, remplissage: '24', quincaillerie: 'fmf150' }, dataU);
+  var tu = ru.explication.join('\n');
+  ['Porte paire', '531751', 'Lv = (2840 − 120) / 4 + 20 = 700 mm', 'kit de gabarit FMF 150', '4 × 554 × 2288']
+    .forEach(function (x) { if (tu.indexOf(x) < 0) ko.push('EZZSG : « ' + x + ' »'); });
+  var rt = Calcul.calculer({ gamme: 'presto', corps: '20', sens: 'ext', gauche: 2, droite: 1, largeur: 2700, hauteur: 2400, remplissage: '9', quincaillerie: 'aucune', serrure: '1pt', traverses: ['32852', '02535'], cotesTraverses: [900, 700] }, data);
+  if (rt.explication.join(' ').indexOf('900 / 700 mm') < 0) ko.push('traverses : ' + rt.explication.join(' '));
+  if (ko.length) { echecsU++; console.log('✗ Texte explicatif : ' + ko.join(' ; ')); }
+  else console.log('Texte « ce qui a été chiffré » : configuration, formules, particularités, remplissage, serrurerie, quincaillerie conformes');
+})();
 // Lot E (07/12/2026) : choix de serrure Unico
 (function () {
   var ko = [];

@@ -102,6 +102,8 @@ select:focus { outline: 2px solid var(--fo-blue2); outline-offset: -1px; }
 .tuile .v { font-size: 18px; font-weight: 500; color: var(--fo-blue2); font-variant-numeric: tabular-nums; }
 
 .section { margin-bottom: 22px; break-inside: avoid; }
+.texte-explication { padding: 10px 14px; line-height: 1.5; }
+.texte-explication p { margin: 0 0 4px; }
 .bandeau { background: var(--fo-blue); color: #fff; font-weight: 500; padding: 6px 12px; font-size: 15px; }
 .bandeau .note { font-weight: 400; opacity: .8; font-size: 13px; margin-left: 8px; }
 

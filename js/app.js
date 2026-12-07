@@ -86,6 +86,8 @@
     var oyRail = 1.3 * marge, oy = oyRail + rail;   // haut du rail, haut de la baie
     var bleu = '#003C75', bleu2 = '#0F4196', encre = '#051939';
     var semiFixe = vantailSemiFixe(r), princ = r.vantailPrincipal;
+    // Unico sans serrure (07/12/2026) : pas de poignée sur le schéma
+    if (r.gamme === 'unico' && r.entree.serrureUnico === 'aucune' && !r.paire) princ = null;
     var s = [];
     s.push('<svg viewBox="0 0 ' + W + ' ' + Ht + '" xmlns="http://www.w3.org/2000/svg" font-family="Faktum, sans-serif" role="img" aria-label="Schéma de la porte, vue de l\'extérieur">');
     s.push('<defs><marker id="fl" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse">' +
@@ -327,6 +329,10 @@
       tuile('Parclose', r.parclosage.choix.parclose + ' · ' + r.parclosage.choix.jointExterieur + ' / ' + r.parclosage.choix.jointInterieur) +
       '</div>');
 
+    if (r.explication && r.explication.length) {
+      html.push('<section class="section explication"><div class="bandeau">Ce qui a été chiffré</div><div class="texte-explication">' +
+        r.explication.map(function (l) { return '<p>' + esc(l) + '</p>'; }).join('') + '</div></section>');
+    }
     html.push('<section class="section"><div class="bandeau">Schéma <span class="note">vue de l\'extérieur – vantaux 1.1, 1.2… de gauche à droite ; ouverture en trait plein ou pointillé comme les plans Forster ; S : vantail semi-fixe ; ▮ : poignée (vantail principal) ; T / Z : profil des montants et de la traverse haute ; J : montant de jambage (32851 / 531751 / 531731), aussi au centre d\'une porte paire ; ⁵⁰ : profil serrure en 50</span></div><div class="schema">' + schema(r) + '</div></section>');
     html.push(sectionCoupes(r));
 
@@ -430,6 +436,11 @@
     lignes.push(['Gamme', data.libelle + (e.gamme === 'unico' ? ' – parclose ' + data.parclosage.matieres[e.matiereParclose || 'acier'] : ''), 'Sens', e.sens === 'ext' ? 'Extérieur' : 'Intérieur', 'Vantaux', e.gauche + ' à gauche + ' + e.droite + ' à droite']);
     lignes.push(['Largeur', e.largeur, 'Hauteur', e.hauteur, 'Corps', data.corps[e.corps].libelle, 'Remplissage', e.remplissage + ' mm', 'Parclose', r.parclosage.choix.parclose,
       'Quincaillerie', r.libelleQuincaillerie || 'Sans']);
+    if (r.explication && r.explication.length) {
+      lignes.push([]);
+      lignes.push(['CE QUI A ÉTÉ CHIFFRÉ']);
+      r.explication.forEach(function (l) { lignes.push([l]); });
+    }
     lignes.push([]);
     lignes.push(['LISTE DE DÉBIT']);
     lignes.push(['Réf.', 'Désignation', 'Élément', 'Qté', 'Longueur (mm)', 'Coupe', 'Vantaux']);

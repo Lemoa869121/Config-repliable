@@ -875,6 +875,33 @@
     var ferm = null;
     if (data.fermeture) ferm = unico ? fermetureUnico(cfg, data.fermeture) : fermeture(cfg, data.fermeture, quincaillerie);
 
+    // Texte d'explication du chiffrage (lots F / G, 07/12/2026) : quelques lignes qui disent ce qui a été chiffré
+    var nf = function (x) { return String(arrondi(x, 1)).replace('.', ','); };
+    var explication = [];
+    var libCorps = corps.libelle.replace(/^Tout en corps de/, 'corps de');
+    explication.push('Porte repliable ' + (libCorps.indexOf(data.libelle) === 0 ? libCorps : data.libelle + ' – ' + libCorps) +
+      ', ouverture ' + (cfg.sens === 'int' ? 'intérieure' : 'extérieure') + ', ' + n + ' vantaux (' + k + ' repliés à gauche + ' + m +
+      ' à droite) pour une baie de ' + nf(L) + ' × ' + nf(H) + ' mm.');
+    var D = (jb ? jb.dormantLargeur : c.dormantLargeur) + (pc ? pc.jeuCentre : 0);
+    explication.push('Vantaux : Lv = (' + nf(L) + ' − ' + nf(D) + ') / ' + n + ' + ' + nf(c.recouvrementOuvrant) + ' = ' + nf(Lv) +
+      ' mm ; Hv = ' + nf(H) + ' − ' + nf(c.dormantHauteur) + ' = ' + nf(Hv) + ' mm' +
+      (pc && pc.reductionCentre ? ' (vantaux du centre : ' + nf(Lv - pc.reductionCentre) + ' mm)' : '') + '.');
+    if (jb) explication.push('Nombre pair de vantaux d\'un seul côté : montant ' + jb.profil.ref + ' et ' + jb.libelleTube.toLowerCase() + ' ' +
+      jb.tube.ref + ' côté ' + (jb.cote === 'd' ? 'droit' : 'gauche') + ', à la place du dormant.');
+    if (pc) explication.push('Porte paire des deux côtés : deux montants ' + pc.profil.ref + ' face à face au centre (H − ' + nf(pc.deductionHauteur) + ').');
+    if (champs.traverses.length) explication.push(champs.traverses.length + ' traverse(s) par vantail (' +
+      champs.traverses.map(function (t) { return t.ref; }).join(', ') + '), cotées du sol à l\'axe puis d\'axe en axe : ' +
+      champs.entraxes.map(nf).join(' / ') + ' mm ; un verre par champ.');
+    explication.push('Remplissage ' + epaisseur + ' mm : ' + verres.map(function (v) { return v.qte + ' × ' + v.largeur + ' × ' + v.hauteur; }).join(', ') +
+      ' mm' + (choixParclosage ? ' ; parclose ' + choixParclosage.parclose + ', joints ' + choixParclosage.jointExterieur + ' / ' + choixParclosage.jointInterieur : '') + '.');
+    explication.push('Profilés : ' + barres.filter(function (b) { return b.famille !== 'fmf'; }).reduce(function (s, b) { return s + b.pieces; }, 0) +
+      ' pièces débitées sur ' + barres.filter(function (b) { return b.famille !== 'fmf'; }).reduce(function (s, b) { return s + b.barres; }, 0) +
+      ' barres ; accessoires et joints selon les règles Forster.');
+    if (ferm) explication.push('Serrurerie : ' + ferm.serrure + (ferm.cremone ? ' + ' + ferm.cremone : '') + '.');
+    explication.push(libelleQuincaillerie ? 'Quincaillerie : ' + libelleQuincaillerie + (gabarit ? ', avec le ' + gabarit.libelle.replace(/^Kit/, 'kit') : '') + '.'
+      : 'Sans quincaillerie (ni rail, ni montures, ni kit de gabarit).');
+    if (alertes.length) explication.push('À contrôler : ' + alertes.join(' ; '));
+
     return {
       ok: true,
       gamme: data.gamme,
@@ -899,6 +926,7 @@
       accessoires: accessoires,
       quincaillerie: quincaillerie,
       gabarit: gabarit,
+      explication: explication,
       libelleQuincaillerie: libelleQuincaillerie,
       fermeture: ferm,
       parclosage: { choix: choixParclosage, combinaisons: combinaisons },
