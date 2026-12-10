@@ -580,16 +580,16 @@
     document.getElementById('blocSerrure').hidden = unico;
     document.getElementById('blocCremone').hidden = unico;
     document.getElementById('blocFerrureUnico').hidden = !unico;
-    // Unico : FMF 150 seulement (FMF 100 à venir) ; Presto : FMF 150 interdit (consigne du 04/12/2026), FMF 100 seulement
+    // Unico : FMF 150 ou FMF 100 (mêmes paramètres que le Presto, consigne du 10/12/2026) ;
+    // Presto : FMF 150 interdit (consigne du 04/12/2026), FMF 100 seulement
     var r100 = form.querySelector('input[name=quincaillerie][value=fmf100]'),
         r150 = form.querySelector('input[name=quincaillerie][value=fmf150]');
-    r100.disabled = unico; r150.disabled = !unico;
-    document.getElementById('choixFmf100').classList.toggle('inactif', unico);
+    r100.disabled = false; r150.disabled = !unico;
+    document.getElementById('choixFmf100').classList.remove('inactif');
     document.getElementById('choixFmf150').classList.toggle('inactif', !unico);
-    if (unico && r100.checked) r150.checked = true;
     if (!unico && r150.checked) r100.checked = true;
     document.getElementById('aideQuincaillerie').textContent = unico
-      ? 'Unico : FMF 150 selon le dossier Forster Pro (rail, bandeau, profil bas, joint et seuil à la longueur réelle). FMF 100 à venir.'
+      ? 'Unico : FMF 150 selon le dossier Forster Pro, ou FMF 100 avec les mêmes paramètres que le Presto (3 à 8 vantaux, L ≤ 6000, H ≤ 2400, pas de nombre pair des deux côtés).'
       : 'Presto : FMF 150 interdit. FMF 100 : 3 à 8 vantaux, pas de nombre pair des deux côtés (2+0, 2+2…) – sinon « sans quincaillerie ».';
     document.getElementById('aideQuincaillerie').hidden = false;
   }
@@ -717,7 +717,7 @@
       donnees.presto.quincailleries = { fmf150: res[1], fmf100: res[2] };
       donnees.presto.fermeture = res[3];
       donnees.unico = res[4];
-      donnees.unico.quincailleries = { fmf150: res[5] };
+      donnees.unico.quincailleries = { fmf150: res[5], fmf100: res[2] };  // FMF 100 : paramètres du Presto (10/12/2026)
       donnees.unico.fermeture = res[6];
       coupesForster = res[7];
       donnees.presto.fermeture.wss = res[8];

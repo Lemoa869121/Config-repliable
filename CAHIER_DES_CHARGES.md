@@ -293,7 +293,9 @@ Vérification : 80 / 80 devis Slidsoft retrouvés (hors barres de 3 m que Slidso
   est refusée avec un message. Les règles FMF 150 Presto restent dans le code et dans les tests (réactivables).
   Conséquence : en Presto, les répartitions hors FMF 100 (moins de 3 ou plus de 8 vantaux, pair des deux côtés : 2+0, 2+2, 4+0…)
   ne peuvent être chiffrées qu'en « sans quincaillerie ».
-- Unico : FMF 150 ; FMF 100 à venir (lot D, après la séance Mantion).
+- Unico : FMF 150 (dossier Forster Pro) ou **FMF 100 avec les mêmes paramètres que le Presto** (consigne du 10/12/2026) :
+  mêmes articles et règles (`data/fmf100.json`), fixation murale ou plafond, kit de gabarit FMF 100, mêmes limites
+  (3 à 8 vantaux, L ≤ 6000, H ≤ 2400, pas de nombre pair des deux côtés).
 
 ## 8 quinquies. Kit de gabarit (07/12/2026)
 

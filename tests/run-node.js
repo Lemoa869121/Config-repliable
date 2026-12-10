@@ -426,7 +426,8 @@ console.log('Dessin des ouvertures : ' + (echecsTrait ? echecsTrait + ' écart(s
 // ---------- Unico : 22 positions du dossier Forster Pro du 19/11/2026 ----------
 function chargerUnico() {
   var u = JSON.parse(fs.readFileSync(path.join(racine, 'data', 'unico.json'), 'utf8'));
-  u.quincailleries = { fmf150: JSON.parse(fs.readFileSync(path.join(racine, 'data', 'fmf-unico.json'), 'utf8')) };
+  u.quincailleries = { fmf150: JSON.parse(fs.readFileSync(path.join(racine, 'data', 'fmf-unico.json'), 'utf8')),
+    fmf100: JSON.parse(fs.readFileSync(path.join(racine, 'data', 'fmf100.json'), 'utf8')) };  // FMF 100 : paramètres du Presto (10/12/2026)
   u.fermeture = JSON.parse(fs.readFileSync(path.join(racine, 'data', 'fermeture-unico.json'), 'utf8'));
   u.fermeture.kitsWSS = JSON.parse(fs.readFileSync(path.join(racine, 'data', 'wss.json'), 'utf8'));
   return u;
@@ -626,6 +627,25 @@ function arrondi2(x) { return Math.round(x * 100) / 100; }
   if (rt.explication.join(' ').indexOf('900 / 700 mm') < 0) ko.push('traverses : ' + rt.explication.join(' '));
   if (ko.length) { echecsU++; console.log('✗ Texte explicatif : ' + ko.join(' ; ')); }
   else console.log('Texte « ce qui a été chiffré » : configuration, formules, particularités, remplissage, serrurerie, quincaillerie conformes');
+})();
+// Lot D (10/12/2026) : FMF 100 en Unico avec les mêmes paramètres que le Presto
+(function () {
+  var ko = [];
+  [[3, 2, 4500, 'murale'], [2, 1, 2700, 'plafond'], [4, 3, 5800, 'murale']].forEach(function (t) {
+    var cfg = { sens: 'int', gauche: t[0], droite: t[1], largeur: t[2], hauteur: 2400, quincaillerie: 'fmf100', fixation: t[3] };
+    var ru = Calcul.calculer(Object.assign({ gamme: 'unico', corps: '50', remplissage: '24' }, cfg), dataU);
+    var rp = Calcul.calculer(Object.assign({ gamme: 'presto', corps: '50', remplissage: '9', serrure: '1pt', cremone: 'levier' }, cfg),
+      Object.assign({}, data, { quincailleries: { fmf150: q, fmf100: q100 } }));
+    if (!ru.ok || !rp.ok) { ko.push(t.join('/') + ' : ' + (ru.erreurs || '') + (rp.erreurs || '')); return; }
+    var lu = JSON.stringify(ru.quincaillerie) + JSON.stringify(ru.gabarit), lp = JSON.stringify(rp.quincaillerie) + JSON.stringify(rp.gabarit);
+    if (lu !== lp) ko.push(t[0] + '+' + t[1] + ' : quincaillerie Unico ≠ Presto');
+  });
+  // mêmes limites : 2+2 et H > 2400 refusés
+  var rx = Calcul.calculer({ gamme: 'unico', corps: '50', sens: 'int', gauche: 2, droite: 2, largeur: 3000, hauteur: 2600, remplissage: '24', quincaillerie: 'fmf100' }, dataU);
+  if (rx.ok || !/2400/.test(rx.erreurs.join(' ')) || !/2 \+ 2/.test(rx.erreurs.join(' '))) ko.push('limites FMF 100 non appliquées en Unico');
+  controlesU += 4;
+  if (ko.length) { echecsU++; console.log('✗ FMF 100 Unico : ' + ko.join(' ; ')); }
+  else console.log('FMF 100 Unico : mêmes articles, kit de gabarit et limites que le Presto (3 cas + limites)');
 })();
 // Lot E (07/12/2026) : choix de serrure Unico
 (function () {
