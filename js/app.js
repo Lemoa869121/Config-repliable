@@ -26,6 +26,7 @@
     var f = new FormData(form);
     return {
       chantier: (f.get('chantier') || '').trim(),
+      quantite: Math.max(1, parseInt(f.get('quantite'), 10) || 1),
       gamme: f.get('gamme') || 'presto',
       sens: f.get('sens') || 'ext',
       gauche: parseInt(f.get('gauche'), 10) || 0,
@@ -322,7 +323,7 @@
     html.push('<div class="synthese">' +
       tuile('Gamme', data.corps[e.corps].libelle.replace(/^Tout en corps/, 'Presto corps').replace(/^Corps de 25, profil serrure en 50$/, 'Presto 25 / 50')) +
       tuile('Configuration', (e.sens === 'ext' ? 'Ext.' : 'Int.') + ' ' + e.gauche + ' + ' + e.droite) +
-      tuile('Vantaux', r.cotes.n) +
+      tuile('Vantaux', r.cotes.n) + (r.quantite > 1 ? tuile('Quantité', r.quantite + ' portes') : '') +
       tuile('Baie', nf(e.largeur) + ' × ' + nf(e.hauteur)) +
       tuile('Ouvrant (Lv × Hv)', nf(r.cotes.Lv, 1) + ' × ' + nf(r.cotes.Hv, r.cotes.Hv % 1 ? 1 : 0)) +
       tuile('Verre', nf(r.verres[0].largeur) + ' × ' + (r.champs && r.champs.verres.length > 1 ? r.champs.verres.map(function (x) { return nf(x); }).join(' / ') : nf(r.verres[0].hauteur))) +
@@ -432,6 +433,7 @@
     var e = r.entree, lignes = [];
     lignes.push(['Configurateur repliable Forster – liste matière (calcul non contractuel)']);
     if (e.chantier) lignes.push(['Chantier', e.chantier]);
+    if (r.quantite > 1) lignes.push(['Quantité', r.quantite + ' portes identiques (quantités totales)']);
     if (r.champs && r.champs.traverses.length) lignes.push(['Traverses', r.champs.traverses.map(function (t) { return t.ref; }).join(' + ') + ' (de bas en haut, par vantail)']);
     lignes.push(['Gamme', data.libelle + (e.gamme === 'unico' ? ' – parclose ' + data.parclosage.matieres[e.matiereParclose || 'acier'] : ''), 'Sens', e.sens === 'ext' ? 'Extérieur' : 'Intérieur', 'Vantaux', e.gauche + ' à gauche + ' + e.droite + ' à droite']);
     lignes.push(['Largeur', e.largeur, 'Hauteur', e.hauteur, 'Corps', data.corps[e.corps].libelle, 'Remplissage', e.remplissage + ' mm', 'Parclose', r.parclosage.choix.parclose,

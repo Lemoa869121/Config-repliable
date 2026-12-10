@@ -157,6 +157,13 @@ sens, répartition, baie) ; formules Lv et Hv avec les valeurs ; particularités
 remplissage (verres, parclose, joints) ; nombre de pièces et de barres ; serrurerie ; quincaillerie et kit de gabarit ;
 points à contrôler (alertes). Le schéma n'affiche plus de poignée en Unico sans serrure.
 
+## 5 nonies. Quantité de portes identiques (10/12/2026)
+
+Champ « Quantité » (1 à 99) : débit, barres, accessoires, joints, serrurerie, quincaillerie et verres sont multipliés ;
+les barres sont optimisées sur l'ensemble des pièces de toutes les portes (ex. 3+2 Presto 4500 × 2400 : 40 barres pour
+3 portes au lieu de 3 × 14). Le kit de gabarit (outillage) reste à 1. Affiché dans les tuiles, le texte « ce qui a été chiffré »,
+le CSV et l'export Excel.
+
 ## 5 quinquies. Traverses intermédiaires (Presto, 02/12/2026)
 
 **07/12/2026** : traverses 32852 (vue 90) et 02535 (vue 60) aussi en **Presto 25 et 25/50** ; en Unico, en plus de 531752 / 531732,

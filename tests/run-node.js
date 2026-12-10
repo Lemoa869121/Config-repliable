@@ -647,6 +647,29 @@ function arrondi2(x) { return Math.round(x * 100) / 100; }
   if (ko.length) { echecsU++; console.log('✗ FMF 100 Unico : ' + ko.join(' ; ')); }
   else console.log('FMF 100 Unico : mêmes articles, kit de gabarit et limites que le Presto (3 cas + limites)');
 })();
+// Quantité de portes identiques (10/12/2026)
+(function () {
+  var ko = [], d = Object.assign({}, data, { quincailleries: { fmf150: q, fmf100: q100 } });
+  var base = { corps: '50', sens: 'int', gauche: 3, droite: 2, largeur: 4500, hauteur: 2400, remplissage: '9', serrure: '1pt', cremone: 'levier', quincaillerie: 'fmf100', fixation: 'murale' };
+  var r1 = Calcul.calculer(base, d), r3 = Calcul.calculer(Object.assign({}, base, { quantite: 3 }), d);
+  if (!r1.ok || !r3.ok) ko.push('calcul');
+  else {
+    if (r3.quantite !== 3) ko.push('quantite');
+    var tot = function (l) { return l.reduce(function (s, x) { return s + x.qte; }, 0); };
+    if (tot(r3.debit) !== 3 * tot(r1.debit)) ko.push('débit');
+    if (Math.abs(tot(r3.accessoires) - 3 * tot(r1.accessoires)) > 0.05) ko.push('accessoires');
+    if (tot(r3.quincaillerie) !== 3 * tot(r1.quincaillerie)) ko.push('quincaillerie');
+    if (tot(r3.fermeture.lignes) !== 3 * tot(r1.fermeture.lignes)) ko.push('serrurerie');
+    if (tot(r3.verres) !== 3 * tot(r1.verres)) ko.push('verres');
+    if (tot(r3.gabarit.lignes) !== tot(r1.gabarit.lignes)) ko.push('kit de gabarit multiplié');
+    var b1 = r1.barres.reduce(function (s, b) { return s + b.barres; }, 0), b3 = r3.barres.reduce(function (s, b) { return s + b.barres; }, 0);
+    if (!(b3 <= 3 * b1)) ko.push('barres ' + b3 + ' > 3 × ' + b1);
+    if (r3.explication[0].indexOf('3 portes identiques') < 0) ko.push('texte');
+    console.log('  barres : 1 porte ' + b1 + ', 3 portes ' + b3 + ' (au lieu de ' + 3 * b1 + ')');
+  }
+  if (ko.length) { echecsU++; console.log('✗ Quantité : ' + ko.join(' ; ')); }
+  else console.log('Quantité de portes : liste × 3, barres optimisées sur l\'ensemble, kit de gabarit à 1');
+})();
 // Lot E (07/12/2026) : choix de serrure Unico
 (function () {
   var ko = [];

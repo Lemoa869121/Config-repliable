@@ -772,6 +772,15 @@
     var gabarit = cfg.quincaillerie && cfg.quincaillerie !== 'aucune' && data.quincailleries ?
       kitGabarit(data.quincailleries[cfg.quincaillerie], k, m, cfg.sens, cfg.quincaillerie === 'fmf100') : null;
 
+    // Quantité de portes identiques (10/12/2026) : débit et barres optimisés sur l'ensemble des portes ;
+    // accessoires, serrurerie, quincaillerie et verres multipliés ; le kit de gabarit (outillage) reste à 1
+    var qtePortes = Math.max(1, Math.floor(+cfg.quantite || 1));
+    var piecesPorte = pieces;
+    if (qtePortes > 1) {
+      pieces = [];
+      for (var qp = 0; qp < qtePortes; qp++) piecesPorte.forEach(function (x) { pieces.push(x); });
+    }
+
     // Débit regroupé (article + longueur + coupe)
     var debit = [];
     pieces.forEach(function (pc) {
@@ -805,7 +814,7 @@
     });
 
     // Accessoires
-    var mlParclose = arrondi(pieces.filter(function (x) { return x.famille === 'parclose'; })
+    var mlParclose = arrondi(piecesPorte.filter(function (x) { return x.famille === 'parclose'; })
       .reduce(function (s, x) { return s + x.longueur; }, 0) / 1000, 2);
     var fH = c.feuillureHauteur || c.feuillure, vHd = c.verreHauteur || c.verre;
     var feuillureL = Lv - (c.feuillure || 0), feuillureH = Hv - (fH || 0);
@@ -875,13 +884,21 @@
     var ferm = null;
     if (data.fermeture) ferm = unico ? fermetureUnico(cfg, data.fermeture) : fermeture(cfg, data.fermeture, quincaillerie);
 
+    if (qtePortes > 1) {
+      var fois = function (l) { l.qte = arrondi(l.qte * qtePortes, 2); };
+      accessoires.forEach(fois); quincaillerie.forEach(fois);
+      if (ferm) ferm.lignes.forEach(fois);
+      verres.forEach(function (x) { x.qte *= qtePortes; x.m2Total = arrondi(x.qte * x.largeur * x.hauteur / 1e6, 2); });
+    }
+
     // Texte d'explication du chiffrage (lots F / G, 07/12/2026) : quelques lignes qui disent ce qui a été chiffré
     var nf = function (x) { return String(arrondi(x, 1)).replace('.', ','); };
     var explication = [];
     var libCorps = corps.libelle.replace(/^Tout en corps de/, 'corps de');
     explication.push('Porte repliable ' + (libCorps.indexOf(data.libelle) === 0 ? libCorps : data.libelle + ' – ' + libCorps) +
       ', ouverture ' + (cfg.sens === 'int' ? 'intérieure' : 'extérieure') + ', ' + n + ' vantaux (' + k + ' repliés à gauche + ' + m +
-      ' à droite) pour une baie de ' + nf(L) + ' × ' + nf(H) + ' mm.');
+      ' à droite) pour une baie de ' + nf(L) + ' × ' + nf(H) + ' mm' +
+      (qtePortes > 1 ? ', ' + qtePortes + ' portes identiques (quantités totales, barres optimisées sur l\'ensemble ; kit de gabarit compté une fois)' : '') + '.');
     var D = (jb ? jb.dormantLargeur : c.dormantLargeur) + (pc ? pc.jeuCentre : 0);
     explication.push('Vantaux : Lv = (' + nf(L) + ' − ' + nf(D) + ') / ' + n + ' + ' + nf(c.recouvrementOuvrant) + ' = ' + nf(Lv) +
       ' mm ; Hv = ' + nf(H) + ' − ' + nf(c.dormantHauteur) + ' = ' + nf(Hv) + ' mm' +
@@ -927,6 +944,7 @@
       quincaillerie: quincaillerie,
       gabarit: gabarit,
       explication: explication,
+      quantite: qtePortes,
       libelleQuincaillerie: libelleQuincaillerie,
       fermeture: ferm,
       parclosage: { choix: choixParclosage, combinaisons: combinaisons },

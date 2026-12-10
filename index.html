@@ -26,6 +26,12 @@
         <input type="text" id="chantier" name="chantier" placeholder="ex. Chantier X – Porte P1">
       </div>
 
+      <div class="bloc">
+        <label class="libelle" for="quantite">Quantité <span class="facultatif">(portes identiques)</span></label>
+        <input type="number" id="quantite" name="quantite" min="1" max="99" step="1" value="1">
+        <p class="aide">Toute la liste matière est multipliée ; les barres sont optimisées sur l'ensemble des portes. Le kit de gabarit reste à 1.</p>
+      </div>
+
       <fieldset class="bloc">
         <legend class="libelle">Gamme</legend>
         <label class="choix"><input type="radio" name="gamme" value="presto" checked> Presto</label>
